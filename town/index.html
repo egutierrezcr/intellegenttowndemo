@@ -84,7 +84,7 @@
   </div>
   <div id="ctrl">
     <button id="b-tour" data-en="▶ Tour" data-es="▶ Tour">▶ Tour</button>
-    <button id="b-smart" data-en="▦ Smart" data-es="▦ Smart">▦ Smart</button>
+    <button id="b-smart" data-en="▦ Intelligent" data-es="▦ Inteligente">▦ Intelligent</button>
     <button id="b-sensors" data-en="📊 Sensors" data-es="📊 Sensores">📊 Sensors</button>
     <button id="b-whatif" data-en="🎛️ What-if" data-es="🎛️ Escenarios">🎛️ What-if</button>
     <button id="b-rot" class="on" data-en="⟳ Spin" data-es="⟳ Giro">⟳ Spin</button>
@@ -94,7 +94,7 @@
   </div>
   <div id="tip"></div>
   <canvas id="matrix"></canvas>
-  <div id="cc">Models: Kenney.nl · CC0 · Emmanuel G. — <a href="mailto:adcdesarrollocomunitario@gmail.com">adcdesarrollocomunitario@gmail.com</a></div>
+  <div id="cc">Models: Kenney.nl · CC0 · Emmanuel G. - <a href="mailto:adcdesarrollocomunitario@gmail.com">adcdesarrollocomunitario@gmail.com</a></div>
   <div id="info">
     <span class="x" id="info-x">✕</span>
     <div class="ic" id="info-ic">📍</div>
@@ -114,11 +114,11 @@
   <div id="sensors">
     <span class="x" id="se-x">✕</span>
     <h4><span class="dot"></span><span data-en="Live sensors" data-es="Sensores en vivo">Live sensors</span></h4>
-    <div class="srow"><span data-en="💧 Water tank" data-es="💧 Tanque de agua">💧 Water tank</span><b id="se-water">—</b></div>
-    <div class="srow"><span data-en="⚡ Energy (CMD)" data-es="⚡ Energía (CMD)">⚡ Energy (CMD)</span><b id="se-energy">—</b></div>
-    <div class="srow"><span data-en="🚗 Traffic" data-es="🚗 Tráfico">🚗 Traffic</span><b id="se-traffic">—</b></div>
-    <div class="srow"><span data-en="👥 Occupancy" data-es="👥 Ocupación">👥 Occupancy</span><b id="se-occ">—</b></div>
-    <div class="srow"><span data-en="🌱 Soil moisture" data-es="🌱 Humedad de suelo">🌱 Soil moisture</span><b id="se-soil">—</b></div>
+    <div class="srow"><span data-en="💧 Water tank" data-es="💧 Tanque de agua">💧 Water tank</span><b id="se-water">-</b></div>
+    <div class="srow"><span data-en="⚡ Energy (CMD)" data-es="⚡ Energía (CMD)">⚡ Energy (CMD)</span><b id="se-energy">-</b></div>
+    <div class="srow"><span data-en="🚗 Traffic" data-es="🚗 Tráfico">🚗 Traffic</span><b id="se-traffic">-</b></div>
+    <div class="srow"><span data-en="👥 Occupancy" data-es="👥 Ocupación">👥 Occupancy</span><b id="se-occ">-</b></div>
+    <div class="srow"><span data-en="🌱 Soil moisture" data-es="🌱 Humedad de suelo">🌱 Soil moisture</span><b id="se-soil">-</b></div>
     <div class="src" data-en="simulated IoT · real-time" data-es="IoT simulado · tiempo real">simulated IoT · real-time</div>
   </div>
   <div id="load"><div data-en="Loading NosaraTown…" data-es="Cargando NosaraTown…">Loading NosaraTown…</div><div class="bar"><i id="loadbar"></i></div></div>
@@ -325,7 +325,7 @@
     const m = new THREE.Mesh(g, M(color)); m.castShadow = true; m.position.set(x, baseY, z); m.rotation.y = ry; world.add(m); return m;
   }
   function surfboard(x, z) { const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 2, 4, 8), M(pick([0xe9806e, 0x2bb3a3, 0xf2b441, 0x6fb7d6]))); s.rotation.set(0, rr(0, 3), 1.45); s.position.set(x, 1, z); world.add(s); }
-  // MOTO low-poly con motociclista (en Nosara hay muchas) — adelante = +Z
+  // MOTO low-poly con motociclista (en Nosara hay muchas) - adelante = +Z
   function makeMoto(col) {
     const g = new THREE.Group(); const dark = 0x23282e;
     const wheelG = new THREE.CylinderGeometry(0.36, 0.36, 0.16, 14);
@@ -362,7 +362,7 @@
       for (let k = 0; k <= n; k++) { const t = k / n; const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.16), wood); post.position.set(cx + x0 + (x1 - x0) * t, 0.62, cz + z0 + (z1 - z0) * t); post.castShadow = true; world.add(post); }
     }
   }
-  // vaca low-poly (ganadería guanacasteca) — adelante = +Z
+  // vaca low-poly (ganadería guanacasteca) - adelante = +Z
   function makeCow() {
     const g = new THREE.Group(); const wh = 0xf3efe6, br = 0x6b4a32;
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.85, 1.7), M(wh)); body.position.y = 1.0; body.castShadow = true; g.add(body);
@@ -415,7 +415,7 @@
   function build() {
     let p;
     // === 9 cuadras = SÍNTESIS del distrito ===
-    // COMERCIO del pueblo + POLICÍA (N) — solo edificios de 2 plantas
+    // COMERCIO del pueblo + POLICÍA (N) - solo edificios de 2 plantas
     p = at(0, -1); groundTile(p[0], p[1], 0x9a9c63);
     place('com_building-b', p[0] - 6, p[1] - 1, { fit: 8, capFloors: 2, name: 'Soda / shop' });
     place('com_building-c', p[0] + 1, p[1] - 2, { fit: 7, capFloors: 2, name: 'Grocery' });
@@ -440,12 +440,12 @@
     steeple(p[0] - 3.6, p[1] - 2.5);
     place(pick(KEYS.housesPlain), p[0] + 6.5, p[1] + 6.5, { fit: 6.5, capFloors: 1, name: 'Parish house' }); treesAround(p[0] + 7, p[1] - 5, 1);
     addLabel(p[0] - 3.6, 11, p[1] - 2.5, 'Church');
-    // AGUA: ASADA (O — movida a la izquierda del CMD)
+    // AGUA: ASADA (O - movida a la izquierda del CMD)
     p = at(-1, 0); groundTile(p[0], p[1], 0x7f9e4c);
     waterTank(p[0] - 2, p[1] - 2); place('sub_building-type-h', p[0] + 5, p[1] + 4, { fit: 5, capFloors: 1, name: 'ASADA · community water' });
     treesAround(p[0] + 5, p[1] + 1, 3); place('nat_rock_smallA', p[0] + 7, p[1] - 5, { fit: 2.5, shadow: false });
     addLabel(p[0] - 2, 13, p[1] - 2, 'ASADA');
-    // PARQUE COMUNITARIO (E — a la derecha del CMD, al sur de la Iglesia)
+    // PARQUE COMUNITARIO (E - a la derecha del CMD, al sur de la Iglesia)
     p = at(1, 0); groundTile(p[0], p[1], 0x6fa048);
     gazebo(p[0], p[1]); treesAround(p[0], p[1], 4);
     place('sub_planter', p[0] - 6, p[1] + 5, { fit: 3, shadow: false }); place('sub_planter', p[0] + 6, p[1] - 5, { fit: 3, shadow: false });
@@ -459,12 +459,12 @@
     surfboard(p[0] - 6, p[1] + 5); surfboard(p[0] - 5, p[1] + 5); addLabel(p[0], 8, p[1] - 3, 'Coast');
     // BARRIO residencial tico (S)
     p = at(0, 1); residential(p[0], p[1], 'Neighborhood'); addLabel(p[0], 6.5, p[1], 'Neighborhood');
-    // GANADERÍA Y AGRICULTURA (SE) — casa 1 planta
+    // GANADERÍA Y AGRICULTURA (SE) - casa 1 planta
     p = at(1, 1); finca(p[0], p[1], 'Farming & livestock', true);
     for (let k = 0; k < 5; k++) place('nat_plant_flatTall', p[0] - 7 + k * 1.4, p[1] + 6, { fit: 1.6, shadow: false });  // surco/cultivo
     addLabel(p[0], 6, p[1], 'Farming & livestock');
 
-    // === ANILLO EXTERIOR (5x5): la ciudad completa — costa al O, fincas al E, barrios en medio ===
+    // === ANILLO EXTERIOR (5x5): la ciudad completa - costa al O, fincas al E, barrios en medio ===
     const LANDMARK_TILES = new Set(['0,-2', '1,-2', '-1,-2', '0,2']);   // reservadas para servicios
     for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
       if (Math.abs(i) <= 1 && Math.abs(j) <= 1) continue;           // núcleo ya construido
@@ -550,7 +550,7 @@
       school: at(0, -2), sports: at(1, -2), market: at(-1, -2), bus: at(0, 2),
     };
 
-    // malla neón "smart city" (interconexión) — oculta por defecto
+    // malla neón "smart city" (interconexión) - oculta por defecto
     smartGrid = new THREE.GridHelper(span + R * 2, (2 * N + 2) * 2, 0x4dffb0, 0x1f8a5a);
     smartGrid.material.transparent = true; smartGrid.material.opacity = 0.5; smartGrid.position.y = 0.14; smartGrid.visible = false; world.add(smartGrid);
 
@@ -824,7 +824,7 @@
     reset: () => { try { flying = false; controls.enabled = true; camera.position.copy(HOME); controls.target.set(0, 4, 0); infoBox.classList.remove('show'); hideHub(); } catch (e) {} },
   };
 
-  // ---- sensores IoT (panel izquierdo, en tiempo real — sin tapar etiquetas) ----
+  // ---- sensores IoT (panel izquierdo, en tiempo real - sin tapar etiquetas) ----
   let sensorsOn = false, lastSensorT = 0;
   const SENSORS = [{ id: 'se-water', type: 'water' }, { id: 'se-energy', type: 'energy' }, { id: 'se-traffic', type: 'traffic' }, { id: 'se-occ', type: 'occ' }, { id: 'se-soil', type: 'soil' }];
   function sensorVal(type, t) {
@@ -833,7 +833,7 @@
     if (type === 'occ') return Math.round(45 + 30 * Math.abs(Math.sin(t / 8))) + '%';
     if (type === 'soil') return Math.round(30 + 15 * Math.sin(t / 11)) + '%';
     if (type === 'traffic') { const es = (window.DemoLang && DemoLang.get && DemoLang.get() === 'es'); return (es ? ['bajo', 'medio', 'alto'] : ['low', 'mid', 'busy'])[Math.floor((Math.sin(t / 6) + 1) / 2 * 2.99)]; }
-    return '—';
+    return '-';
   }
   function updateSensors(t) { SENSORS.forEach((s) => { const el = document.getElementById(s.id); if (el) el.textContent = sensorVal(s.type, t); }); }
   document.getElementById('b-sensors').onclick = (e) => { sensorsOn = !sensorsOn; e.currentTarget.classList.toggle('on', sensorsOn);
@@ -991,7 +991,7 @@
         { re: /finca|agro|ganad|farm|livestock|cattle/, act: function () { NT.focus('farming'); }, en: 'Farming & livestock dominate the rural ring. Focused.', es: 'Agro y ganadería dominan el anillo rural. Enfocado.' },
         { re: /comercio|commerce|negocio|business|soda|tienda/, act: function () { NT.focus('commerce'); }, en: 'Commerce & tourism: the local economic base. Focused.', es: 'Comercio y turismo: la base económica local. Enfocado.' },
         { re: /barrio|neighbor|vivienda|housing/, act: function () { NT.focus('neighborhood'); }, en: 'Residential neighborhoods around the core. Focused.', es: 'Barrios residenciales alrededor del núcleo. Enfocados.' },
-        { re: /cmd|concejo|council|coordin|hub|gobern|govern/, act: function () { NT.hub(); }, en: 'The Municipal District Council (CMD) is the coordinating hub — linking health, water, safety, commerce and more. Showing the links.', es: 'El Concejo Municipal de Distrito (CMD) es el hub que coordina salud, agua, seguridad, comercio y más. Te muestro las conexiones.' },
+        { re: /cmd|concejo|council|coordin|hub|gobern|govern/, act: function () { NT.hub(); }, en: 'The Municipal District Council (CMD) is the coordinating hub - linking health, water, safety, commerce and more. Showing the links.', es: 'El Concejo Municipal de Distrito (CMD) es el hub que coordina salud, agua, seguridad, comercio y más. Te muestro las conexiones.' },
         { re: /tour|recorrido|gu[ií]a|show me|ens[eé]|mostrame todo/, act: function () { NT.tour(); }, en: 'Starting a guided tour. Sit back.', es: 'Inicio un recorrido guiado. Relajate.' },
         { re: /smart|intelig|matrix|datos|data|sensor/, act: function () { NT.smart(true); }, en: 'Smart-city view on: a live data layer over the physical district.', es: 'Vista ciudad inteligente: una capa de datos viva sobre el distrito físico.' },
         { re: /reset|home|inicio|centrar|center/, act: function () { NT.reset(); }, en: 'Recentered on the district.', es: 'Recentrado en el distrito.' },
@@ -1047,11 +1047,11 @@
       var btn = document.createElement('button'); btn.id = 'live-btn'; btn.textContent = '📡 Live'; document.body.appendChild(btn);
       var box = document.createElement('div'); box.id = 'live';
       box.innerHTML = '<h4><span class="dot"></span><span data-en="Live · Nosara" data-es="En vivo · Nosara">Live · Nosara</span><span style="margin-left:auto;cursor:pointer" id="live-x">✕</span></h4>'+
-        '<div class="row"><span data-en="Local time" data-es="Hora local">Local time</span><b id="lv-clock">—</b></div>'+
-        '<div class="row"><span data-en="Weather" data-es="Clima">Weather</span><b id="lv-wx">—</b></div>'+
-        '<div class="row"><span data-en="Wind" data-es="Viento">Wind</span><b id="lv-wind">—</b></div>'+
-        '<div class="row"><span data-en="Water tank" data-es="Tanque agua">Water tank</span><b id="lv-tank">—</b></div>'+
-        '<div class="row"><span data-en="Traffic" data-es="Tráfico">Traffic</span><b id="lv-traffic">—</b></div>'+
+        '<div class="row"><span data-en="Local time" data-es="Hora local">Local time</span><b id="lv-clock">-</b></div>'+
+        '<div class="row"><span data-en="Weather" data-es="Clima">Weather</span><b id="lv-wx">-</b></div>'+
+        '<div class="row"><span data-en="Wind" data-es="Viento">Wind</span><b id="lv-wind">-</b></div>'+
+        '<div class="row"><span data-en="Water tank" data-es="Tanque agua">Water tank</span><b id="lv-tank">-</b></div>'+
+        '<div class="row"><span data-en="Traffic" data-es="Tráfico">Traffic</span><b id="lv-traffic">-</b></div>'+
         '<div class="src" data-en="weather: Open-Meteo (live) · sensors: simulated" data-es="clima: Open-Meteo (vivo) · sensores: simulados">weather: Open-Meteo (live) · sensors: simulated</div>';
       document.body.appendChild(box);
 

@@ -35,6 +35,9 @@
   .vinc a{color:#bcd0e2}
   #theme{position:fixed;right:16px;top:58px;z-index:55;cursor:pointer;width:38px;height:38px;border-radius:10px;
     border:1px solid var(--pln);background:var(--pan);color:#cfe0ef;font-size:17px;line-height:1;display:none}
+  #b-auto{position:fixed;right:16px;top:104px;z-index:55;cursor:pointer;width:38px;height:38px;border-radius:10px;
+    border:1px solid var(--pln);background:var(--pan);color:#cfe0ef;font-size:16px;line-height:1}
+  #b-auto.on{background:#2f6f4f;border-color:#bff0cf;color:#fff}
   .lbl{position:fixed;color:#fff;font-size:11px;font-weight:600;pointer-events:none;
     text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9);transform:translate(-50%,-130%)}
   .lbl::after{content:"";display:block;width:5px;height:5px;margin:1px auto 0;background:#7fd0ff;border:1px solid #0b1622;border-radius:50%}
@@ -42,6 +45,7 @@
 <body>
 <canvas id="lienzo"></canvas>
 <button id="theme" title="Light / Dark">🌙</button>
+<button id="b-auto" class="on" title="Auto-rotate / Auto-rotación">⟳</button>
 
 <div class="panel" id="layers">
   <h4 data-en="Layers" data-es="Capas">Layers</h4>
@@ -84,8 +88,8 @@
 </svg>
 
 <div class="vinc">
-  <span data-en="SRTM · IGN 1:5,000 · OpenStreetMap (ODbL) — relief &amp; contours derived from SRTM."
-        data-es="SRTM · IGN 1:5.000 · OpenStreetMap (ODbL) — relieve y curvas derivados del SRTM.">SRTM · IGN 1:5,000 · OpenStreetMap (ODbL)</span><br>
+  <span data-en="SRTM · IGN 1:5,000 · OpenStreetMap (ODbL) - relief &amp; contours derived from SRTM."
+        data-es="SRTM · IGN 1:5.000 · OpenStreetMap (ODbL) - relieve y curvas derivados del SRTM.">SRTM · IGN 1:5,000 · OpenStreetMap (ODbL)</span><br>
   Emmanuel G. · <a href="mailto:adcdesarrollocomunitario@gmail.com">adcdesarrollocomunitario@gmail.com</a>
 </div>
 <div id="labels"></div>
@@ -103,7 +107,8 @@ render.shadowMap.enabled=true; render.shadowMap.type=THREE.PCFSoftShadowMap;
 
 const orbita={radio:236,azimut:0.62,polar:1.14,obj:new THREE.Vector3(0,6,0)}; let arr=false,uX=0,uY=0,auto=true;
 function ubicar(){const r=orbita.radio,a=orbita.azimut,p=orbita.polar;camara.position.set(orbita.obj.x+r*Math.sin(p)*Math.cos(a),orbita.obj.y+r*Math.cos(p),orbita.obj.z+r*Math.sin(p)*Math.sin(a));camara.lookAt(orbita.obj);}
-lienzo.addEventListener('pointerdown',e=>{arr=true;auto=false;uX=e.clientX;uY=e.clientY});
+lienzo.addEventListener('pointerdown',e=>{arr=true;auto=false;var ba=document.getElementById('b-auto');if(ba)ba.classList.remove('on');uX=e.clientX;uY=e.clientY});
+document.getElementById('b-auto').onclick=e=>{auto=!auto;e.currentTarget.classList.toggle('on',auto);};
 addEventListener('pointerup',()=>arr=false);
 addEventListener('pointermove',e=>{if(!arr)return;orbita.azimut+=(e.clientX-uX)*0.005;orbita.polar=Math.max(0.16,Math.min(1.45,orbita.polar-(e.clientY-uY)*0.005));uX=e.clientX;uY=e.clientY});
 lienzo.addEventListener('wheel',e=>{e.preventDefault();orbita.radio=Math.max(70,Math.min(560,orbita.radio+e.deltaY*0.14))},{passive:false});

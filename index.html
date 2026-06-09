@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title data-en="Nosara Digital Twin — Demo" data-es="Gemelo Digital de Nosara — Demo">Nosara Digital Twin — Demo</title>
+<title data-en="Nosara Digital Twin - Demo" data-es="Gemelo Digital de Nosara - Demo">Nosara Digital Twin - Demo</title>
 <meta name="description" content="3D digital twin demo of the Nosara district, Costa Rica.">
 <link rel="stylesheet" href="assets/demo.css">
 <style>
@@ -46,16 +46,53 @@
   .tam{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#cdd9e6;margin-bottom:14px}
   .tam b{color:#fff} .tam .arrow{color:var(--demo-acc)}
   .scale .net{font-size:12px;color:var(--demo-mut);border-left:2px solid var(--demo-grn);padding-left:11px;line-height:1.55}
+  .scale .fund{margin-top:12px;font-size:13px;color:#fff;border:1px solid rgba(255,207,77,.45);background:rgba(255,207,77,.08);border-radius:12px;padding:11px 13px;line-height:1.5}
+  .scale .fund b{color:#ffcf4d}
   .globe-wrap{position:relative;min-height:300px} #globe{display:block;width:100%;height:340px}
   .globe-tag{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10.5px;color:#6f8499}
+  /* botón de tema (claro/oscuro) */
+  #lt{position:fixed;top:8px;right:64px;z-index:61;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(20,30,44,.6);color:#cfe0ef;cursor:pointer;font-size:15px;line-height:1}
+  /* ===== TEMA CLARO (toggle; default oscuro) ===== */
+  body.light{--demo-mut:#56657a;--demo-acc:#1f7aa6;--demo-grn:#1f9163;--demo-dor:#b07d10;--demo-ink:#1b2532;background:#eef2f7;color:#1b2532}
+  body.light .hero h1{background:linear-gradient(180deg,#15233a,#3a5a7e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  body.light .badge{color:#3a4a5a;border-color:rgba(0,0,0,.14);background:rgba(0,0,0,.035)}
+  body.light .card{background:linear-gradient(180deg,#ffffff,#eef3f9);border-color:rgba(0,0,0,.10);color:#1b2532}
+  body.light .card:hover{box-shadow:0 18px 40px rgba(40,70,110,.16)}
+  body.light .card h3{color:#15233a}
+  body.light .note{background:#e9eff6;border-color:rgba(0,0,0,.10);color:#41506a}
+  body.light .note b{color:#15233a}
+  body.light footer{color:#5a6b7d;border-top-color:rgba(0,0,0,.10)}
+  body.light footer b{color:#1f9163}
+  body.light .scale{background:linear-gradient(180deg,#ffffff,#eaf0f7);border-color:rgba(0,0,0,.10)}
+  body.light .scale h2{background:linear-gradient(180deg,#15233a,#1f7a6a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  body.light .kpi{background:rgba(20,40,70,.05);border-color:rgba(0,0,0,.08)}
+  body.light .kpi .n{color:#1f9163}
+  body.light .tam{color:#41506a} body.light .tam b{color:#15233a}
+  body.light .fund{background:rgba(200,150,20,.10);border-color:rgba(180,125,16,.5);color:#3a3320}
+  body.light .fund b{color:#9a6a10}
+  body.light .globe-wrap{border-radius:16px}
+  body.light .globe-tag{color:#9fb3c7}
+  body.light .demo-topbar{background:rgba(255,255,255,.82);border-bottom-color:rgba(0,0,0,.08);color:#1b2532}
+  body.light .demo-topbar .demo-home{color:#2a3a4a;border-color:rgba(0,0,0,.18)}
+  body.light .demo-topbar .demo-brand{color:#15233a}
+  body.light .demo-langbtn{color:#2a3a4a;border-color:rgba(0,0,0,.2)}
+  body.light #lt{background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.18);color:#2a3a4a}
 </style></head>
 <body>
+<button id="lt" title="Light / Dark" aria-label="theme">☀</button>
 <div class="wrap">
   <section class="hero">
     <div class="kick" data-en="Nosara, Guanacaste, Costa Rica" data-es="Nosara, Guanacaste, Costa Rica">Nosara, Guanacaste, Costa Rica</div>
     <h1 data-en="Nosara District · Digital Twin" data-es="Distrito de Nosara · Digital Twin">Nosara District · Digital Twin</h1>
-    <p data-en="A demo of how a small district can be seen, explained and analyzed in 3D — to support local self-government (a Municipal District Council)."
-       data-es="Un demo de cómo un distrito pequeño puede verse, explicarse y analizarse en 3D — para apoyar el autogobierno local (un Concejo Municipal de Distrito).">A demo of how a small district can be seen, explained and analyzed in 3D — to support local self-government (a Municipal District Council).</p>
+    <p data-en="A demo of how a world-class coastal surf district can be seen, explained and analyzed through 3D twins - to support the creation of Latin America's first AI- and internet-native intelligent institution, led and governed by its own community."
+       data-es="Un demo de cómo un distrito costero de surf mundial puede verse, explicarse y analizarse en gemelos 3D - para apoyar la creación de la primera institución inteligente AI-internet nativa de Latinoamérica, liderada y gestionada por su propia comunidad.">A demo of how a world-class coastal surf district can be seen, explained and analyzed through 3D twins - to support the creation of Latin America's first AI- and internet-native intelligent institution, led and governed by its own community.</p>
+    <div class="badges">
+      <span class="badge" data-en="Data sovereignty" data-es="Soberanía de datos">Data sovereignty</span>
+      <span class="badge" data-en="GovTech" data-es="GovTech">GovTech</span>
+      <span class="badge" data-en="Social cartography" data-es="Cartografía social">Social cartography</span>
+      <span class="badge" data-en="Simulation" data-es="Simulación">Simulation</span>
+      <span class="badge" data-en="Public policy" data-es="Política pública">Public policy</span>
+    </div>
   </section>
 
   <div class="grid">
@@ -72,8 +109,8 @@
       <div class="pic visor">🗺️<span class="tagn">02</span></div>
       <div class="body">
         <h3 data-en="3D Terrain Viewer" data-es="Visor de relieve 3D">3D Terrain Viewer</h3>
-        <p data-en="Real relief with elevation tints and contour lines, boundary, roads, rivers and buildings — light and dark themes, toggleable layers."
-           data-es="Relieve real con tintes de elevación y curvas de nivel, límite, vías, ríos y edificios — temas claro y oscuro, capas conmutables.">Real relief with elevation tints and contour lines, boundary, roads, rivers and buildings — light and dark themes, toggleable layers.</p>
+        <p data-en="Real relief with elevation tints and contour lines, boundary, roads, rivers and buildings - light and dark themes, toggleable layers."
+           data-es="Relieve real con tintes de elevación y curvas de nivel, límite, vías, ríos y edificios - temas claro y oscuro, capas conmutables.">Real relief with elevation tints and contour lines, boundary, roads, rivers and buildings - light and dark themes, toggleable layers.</p>
         <div class="go" data-en="Explore →" data-es="Explorar →">Explore →</div>
       </div>
     </a>
@@ -81,8 +118,8 @@
       <div class="pic town">🏘️<span class="tagn">03</span></div>
       <div class="body">
         <h3 data-en="NosaraTown" data-es="NosaraTown">NosaraTown</h3>
-        <p data-en="A 25-block city model with clickable institutions — each opens a service card with a link. Free (CC0) low-poly assets."
-           data-es="Una maqueta de 25 cuadras con instituciones clicables — cada una abre una ficha de servicio con enlace. Modelos libres (CC0).">A 25-block city model with clickable institutions — each opens a service card with a link. Free (CC0) low-poly assets.</p>
+        <p data-en="A 25-block city model with clickable institutions - each opens a service card with a link. Free (CC0) low-poly assets."
+           data-es="Una maqueta de 25 cuadras con instituciones clicables - cada una abre una ficha de servicio con enlace. Modelos libres (CC0).">A 25-block city model with clickable institutions - each opens a service card with a link. Free (CC0) low-poly assets.</p>
         <div class="go" data-en="Explore →" data-es="Explorar →">Explore →</div>
       </div>
     </a>
@@ -90,8 +127,8 @@
       <div class="pic swarm">🐝<span class="tagn">04</span></div>
       <div class="body">
         <h3 data-en="Policy Swarm" data-es="Enjambre de Políticas">Policy Swarm</h3>
-        <p data-en="84 illustrative sociodemographic subgroups react to public policies in real time — see who benefits and who is left behind."
-           data-es="84 subgrupos sociodemográficos ilustrativos reaccionan a políticas públicas en tiempo real — mirá quién gana y a quién se deja atrás.">84 illustrative sociodemographic subgroups react to public policies in real time — see who benefits and who is left behind.</p>
+        <p data-en="84 illustrative sociodemographic subgroups react to public policies in real time - see who benefits and who is left behind."
+           data-es="84 subgrupos sociodemográficos ilustrativos reaccionan a políticas públicas en tiempo real - mirá quién gana y a quién se deja atrás.">84 illustrative sociodemographic subgroups react to public policies in real time - see who benefits and who is left behind.</p>
         <div class="go" data-en="Explore →" data-es="Explorar →">Explore →</div>
       </div>
     </a>
@@ -101,21 +138,24 @@
   <section class="scale">
     <div>
       <h2 data-en="Built for one district. Designed for thousands." data-es="Hecho para un distrito. Diseñado para miles.">Built for one district. Designed for thousands.</h2>
-      <p class="sub" data-en="An open-data digital twin that any municipality can deploy — same engine, new territory. What you see for Nosara is a template."
-         data-es="Un gemelo digital de datos abiertos que cualquier municipio puede desplegar — mismo motor, nuevo territorio. Lo que ves de Nosara es una plantilla.">An open-data digital twin that any municipality can deploy — same engine, new territory.</p>
+      <p class="sub" data-en="Nosara is already the most-studied place in Latin America - a census with 190+ variables, 95% coverage, on an AI-native architecture. The twin shown here is the public tip of that work, and the same engine replicates to any municipality."
+         data-es="Nosara ya es el lugar más estudiado de América Latina - un censo con +190 variables, 95% de cobertura y arquitectura IA-nativa. El gemelo que ves aquí es la punta pública de ese trabajo, y el mismo motor se replica a cualquier municipio.">Nosara is already the most-studied place in Latin America - a census with 190+ variables, 95% coverage, on an AI-native architecture.</p>
       <div class="kpis">
-        <div class="kpi"><div class="n">1,477</div><div class="l" data-en="buildings mapped (OSM)" data-es="edificios mapeados (OSM)">buildings mapped (OSM)</div></div>
-        <div class="kpi"><div class="n">11</div><div class="l" data-en="communities linked" data-es="localidades enlazadas">communities linked</div></div>
-        <div class="kpi"><div class="n">0–725 m</div><div class="l" data-en="elevation, real relief" data-es="elevación, relieve real">elevation, real relief</div></div>
-        <div class="kpi"><div class="n">100%</div><div class="l" data-en="open data, reproducible" data-es="datos abiertos, reproducible">open data, reproducible</div></div>
+        <div class="kpi"><div class="n">190+</div><div class="l" data-en="census variables" data-es="variables del censo">census variables</div></div>
+        <div class="kpi"><div class="n">95%</div><div class="l" data-en="census coverage" data-es="cobertura del censo">census coverage</div></div>
+        <div class="kpi"><div class="n">AI-native</div><div class="l" data-en="data architecture" data-es="arquitectura de datos">data architecture</div></div>
+        <div class="kpi"><div class="n">#1</div><div class="l" data-en="most-studied in LATAM" data-es="más estudiado de LATAM">most-studied in LATAM</div></div>
       </div>
       <div class="tam">
         <b>1</b><span data-en="district today" data-es="distrito hoy">district today</span>
-        <span class="arrow">→</span><b>8+</b><span data-en="district councils in Costa Rica" data-es="concejos de distrito en Costa Rica">district councils in Costa Rica</span>
-        <span class="arrow">→</span><b>16,000+</b><span data-en="municipalities across Latin America" data-es="municipios en América Latina">municipalities across Latin America</span>
+        <span class="arrow">→</span><b>490+</b><span data-en="districts / 84 municipalities in Costa Rica" data-es="distritos / 84 municipios en Costa Rica">districts / 84 municipalities in Costa Rica</span>
+        <span class="arrow">→</span><b>16,000+</b><span data-en="municipalities in Latin America" data-es="municipios en América Latina">municipalities in Latin America</span>
       </div>
-      <div class="net" data-en="Network effect: every citizen report and every new district adds data — the more the platform is used, the more valuable and accurate it becomes."
-           data-es="Efecto de red: cada reporte ciudadano y cada nuevo distrito suma datos — mientras más se usa la plataforma, más valiosa y precisa se vuelve.">Network effect: the more it's used, the more valuable it becomes.</div>
+      <div class="net" data-en="Network effect: every citizen report and every new district adds data - the more the platform is used, the more valuable and accurate it becomes."
+           data-es="Efecto de red: cada reporte ciudadano y cada nuevo distrito suma datos - mientras más se usa la plataforma, más valiosa y precisa se vuelve.">Network effect: the more it's used, the more valuable it becomes.</div>
+      <div class="fund" data-i18n-html="1"
+           data-en="<b>Everything is aligned for the next step.</b> What's missing is the funding to keep building Latin America's first community-led AI-native intelligent institution. Let's talk."
+           data-es="<b>Todo está alineado para el siguiente paso.</b> Lo que falta son los fondos para seguir construyendo la primera institución inteligente IA-nativa de Latinoamérica, liderada por su comunidad. Hablemos.">Everything is aligned for the next step. What's missing is funding to keep building.</div>
     </div>
     <div class="globe-wrap">
       <canvas id="globe"></canvas>
@@ -124,13 +164,13 @@
   </section>
 
   <div class="note" data-i18n-html="1"
-    data-en="<b>What this is.</b> A concept demonstration by the <b>Alianza para el Desarrollo Comunitario (ADC)</b> of Nosara, supporting the creation of a <b>Municipal District Council (CMD)</b>. A technical sample, not an official system."
-    data-es="<b>Qué es esto.</b> Una demostración conceptual de la <b>Alianza para el Desarrollo Comunitario (ADC)</b> de Nosara, en apoyo a la creación de un <b>Concejo Municipal de Distrito (CMD)</b>. Una muestra técnica, no un sistema oficial.">
-    <b>What this is.</b> A concept demonstration by the ADC of Nosara…
+    data-en="<b>What this is.</b> A concept demonstration prepared by <b>Emmanuel Gutiérrez P.</b>, a Costa Rican territorial researcher, in support of creating an intelligent <b>Municipal District Council (CMD)</b>. A technical sample for a public demo, not an official system."
+    data-es="<b>Qué es esto.</b> Una demostración conceptual preparada por <b>Emmanuel Gutiérrez P.</b>, investigador territorial costarricense, en apoyo a la creación de un <b>Concejo Municipal de Distrito (CMD)</b> inteligente. Una muestra técnica para demo público, no un sistema oficial.">
+    <b>What this is.</b> A concept demonstration prepared by Emmanuel Gutiérrez of the ADC.
   </div>
 
   <footer>
-    <b>Emmanuel G.</b> · <a href="mailto:adcdesarrollocomunitario@gmail.com">adcdesarrollocomunitario@gmail.com</a><br>
+    <b>Emmanuel Gutiérrez P.</b> · <a href="mailto:adcdesarrollocomunitario@gmail.com">adcdesarrollocomunitario@gmail.com</a><br>
     <span data-en="Nosara, Costa Rica · data: SRTM, IGN, OpenStreetMap"
           data-es="Nosara, Costa Rica · datos: SRTM, IGN, OpenStreetMap">Nosara, Costa Rica · data: SRTM, IGN, OpenStreetMap</span> ·
     <a href="ATRIBUCIONES.md" data-en="attributions" data-es="atribuciones">attributions</a>
@@ -152,44 +192,40 @@
     var cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 100); cam.position.set(0, 0.3, 3.2);
     var R = 1, g = new THREE.Group(); scn.add(g);
     // núcleo oscuro (oculta las partículas del lado de atrás) + halo
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.985, 32, 24), new THREE.MeshBasicMaterial({ color: 0x07111e })));
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.2, 32, 24), new THREE.MeshBasicMaterial({ color: 0x1f7a9c, transparent: true, opacity: 0.06, side: THREE.BackSide })));
+    var coreMat = new THREE.MeshBasicMaterial({ color: 0x07111e }); g.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.985, 32, 24), coreMat));
+    var haloMat = new THREE.MeshBasicMaterial({ color: 0x1f7a9c, transparent: true, opacity: 0.06, side: THREE.BackSide }); g.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.2, 32, 24), haloMat));
     // ---- esfera de PARTÍCULAS (distribución fibonacci) ----
     var N = 3000, arr = new Float32Array(N * 3), base = new Float32Array(N * 3);
     for (var i = 0; i < N; i++) { var y = 1 - (i / (N - 1)) * 2, rr = Math.sqrt(Math.max(0, 1 - y * y)), th = i * 2.399963;
       var x = Math.cos(th) * rr, z = Math.sin(th) * rr;
       base[i*3]=x; base[i*3+1]=y; base[i*3+2]=z; arr[i*3]=x*R; arr[i*3+1]=y*R; arr[i*3+2]=z*R; }
     var pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    var pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x57c8ea, size: 0.02, sizeAttenuation: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    var pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x57c8ea, size: 0.013, sizeAttenuation: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
     g.add(pts);
-    function pos(lat, lon, r) { r = r || R; var ph = (90 - lat) * Math.PI / 180, t = (lon + 180) * Math.PI / 180;
-      return new THREE.Vector3(-r * Math.sin(ph) * Math.cos(t), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(t)); }
-    var CR = [9.6, -84];
-    var CITIES = [[19.4, -99.1], [4.7, -74.1], [-12, -77], [-33.4, -70.6], [-34.6, -58.4], [-23.5, -46.6], [14.6, -90.5]];
-    // nodos (ciudades) como puntos brillantes + Costa Rica destacada
-    CITIES.forEach(function (c) { var d = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 10), new THREE.MeshBasicMaterial({ color: 0x9fe8ff })); d.position.copy(pos(c[0], c[1], R * 1.02)); g.add(d); });
-    var crDot = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 12), new THREE.MeshBasicMaterial({ color: 0x2fe08c })); crDot.position.copy(pos(CR[0], CR[1], R * 1.03)); g.add(crDot);
-    // arcos + PARTÍCULAS DE ENERGÍA que viajan de CR a cada ciudad
-    var arcs = [], a0 = pos(CR[0], CR[1], R * 1.03);
-    CITIES.forEach(function (c) { var a1 = pos(c[0], c[1], R * 1.03); var mid = a0.clone().add(a1).multiplyScalar(0.5).setLength(R * 1.55);
-      var cur = new THREE.QuadraticBezierCurve3(a0, mid, a1);
-      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cur.getPoints(44)), new THREE.LineBasicMaterial({ color: 0x2fe08c, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })));
-      arcs.push(cur); });
-    var EP = []; arcs.forEach(function (cur) { for (var k = 0; k < 2; k++) {
-      var s = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: 0xeafff3, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
-      g.add(s); EP.push({ s: s, cur: cur, t: (k / 2) + Math.random() * 0.3, v: 0.11 + Math.random() * 0.07 }); } });
+    // adapta el globo al tema (claro = partículas gris oscuro legibles; oscuro = cian con glow)
+    function gTheme(light){
+      pts.material.color.setHex(light ? 0x3f4a5c : 0x57c8ea); pts.material.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; pts.material.needsUpdate = true;
+      coreMat.color.setHex(light ? 0xeef2f7 : 0x07111e); haloMat.opacity = light ? 0 : 0.06;
+    }
+    window.__globeTheme = gTheme; try { gTheme(localStorage.getItem('landingTheme') === 'light'); } catch (_) {}
     g.rotation.x = 0.34; var clock = 0;
     function loop() { requestAnimationFrame(loop); clock += 0.016; g.rotation.y += 0.0026;
       // respiración + leve oscilación radial de las partículas (se mueven)
-      pts.material.opacity = 0.72 + 0.2 * Math.sin(clock * 1.4); pts.material.size = 0.019 + 0.004 * Math.sin(clock * 1.7);
+      pts.material.opacity = 0.72 + 0.2 * Math.sin(clock * 1.4); pts.material.size = 0.013 + 0.002 * Math.sin(clock * 1.7);
       var rad = 1 + 0.012 * Math.sin(clock * 0.9);
       for (var i = 0; i < N; i++) { var w = rad + 0.01 * Math.sin(clock * 2 + i * 0.7); arr[i*3]=base[i*3]*R*w; arr[i*3+1]=base[i*3+1]*R*w; arr[i*3+2]=base[i*3+2]*R*w; }
       pg.attributes.position.needsUpdate = true;
-      for (var j = 0; j < EP.length; j++) { EP[j].t += EP[j].v * 0.016; if (EP[j].t > 1) EP[j].t -= 1; EP[j].s.position.copy(EP[j].cur.getPointAt(EP[j].t)); }
       rdr.render(scn, cam); }
     loop();
     addEventListener('resize', function () { var w = cv.clientWidth || 380; rdr.setSize(w, H, false); cam.aspect = w / H; cam.updateProjectionMatrix(); });
   } catch (e) { /* si falla, la sección sigue mostrando texto + KPIs */ }
+})();
+</script>
+<script>
+(function(){ var k='landingTheme', b=document.getElementById('lt');
+  function set(t){ document.body.classList.toggle('light', t==='light'); localStorage.setItem(k,t); if(b) b.textContent = t==='light' ? '🌙' : '☀'; if(window.__globeTheme) window.__globeTheme(t==='light'); }
+  if(b) b.onclick=function(){ set(document.body.classList.contains('light')?'dark':'light'); };
+  set(localStorage.getItem(k)||'dark');   // default oscuro
 })();
 </script>
 </body></html>

@@ -62,14 +62,14 @@
 <div class="panel" id="vars"></div>
 
 <div class="panel" id="pol">
-  <div class="lab" data-en="Simulate a public policy — watch each subgroup react" data-es="Simulá una política pública — mirá reaccionar a cada subgrupo">Simulate a public policy — watch each subgroup react</div>
+  <div class="lab" data-en="Simulate a public policy - watch each subgroup react" data-es="Simulá una política pública - mirá reaccionar a cada subgrupo">Simulate a public policy - watch each subgroup react</div>
   <div class="chips" id="pol-chips"></div>
 </div>
 
 <div class="panel" id="res">
-  <h3 id="res-name">—</h3>
+  <h3 id="res-name">-</h3>
   <div class="psub" id="res-sub"></div>
-  <div class="gauge" id="res-eq">—</div>
+  <div class="gauge" id="res-eq">-</div>
   <div class="gl" data-en="population not left behind (outcome ≥ 0)" data-es="población no dejada atrás (resultado ≥ 0)">population not left behind (outcome ≥ 0)</div>
   <div class="seg"><i id="seg-g" style="background:#37e08c"></i><i id="seg-n" style="background:#6b7787"></i><i id="seg-r" style="background:#ef5d52"></i></div>
   <div class="lbh" data-en="Left behind / harmed" data-es="Dejados atrás / perjudicados">Left behind / harmed</div>
@@ -79,7 +79,7 @@
 
 <div class="panel" id="prof">
   <span class="x" id="prof-x">✕</span>
-  <h4 id="prof-name">—</h4>
+  <h4 id="prof-name">-</h4>
   <div id="prof-tags"></div>
   <div id="prof-caps"></div>
   <div class="imp" id="prof-imp"></div>
@@ -200,7 +200,7 @@ for(const p of PROFILES){
 }
 // sub-offset determinista por perfil (esparce dentro de un grupo en modo cluster)
 const subOff=PROFILES.map((p,pi)=>{const a=pi*2.3999, r=8+(pi%6)*6.5; return new THREE.Vector3(Math.cos(a)*r,(pi%3-1)*11,Math.sin(a)*r);});
-// variables de agrupación (modo cluster) — segrega las partículas por la variable elegida
+// variables de agrupación (modo cluster) - segrega las partículas por la variable elegida
 const VARS={
   sector:{n:8,val:p=>p.sec,lab:i=>SEC[i]},
   income:{n:3,val:p=>p.inc,lab:i=>INC[i]},
