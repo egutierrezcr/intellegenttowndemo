@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Nosara · Policy Swarm" data-es="Nosara · Enjambre de Políticas">Nosara · Policy Swarm</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#06080f;font-family:Inter,system-ui,sans-serif;color:#e7eef6}
+  #lienzo{display:block;width:100%;height:100%;cursor:grab} #lienzo:active{cursor:grabbing}
+  .panel{position:fixed;background:rgba(10,16,26,.86);backdrop-filter:blur(8px);border:1px solid rgba(120,170,210,.22);border-radius:13px}
+  /* modos */
+  #modes{top:58px;left:14px;padding:9px 11px;display:flex;gap:6px}
+  #modes button{background:rgba(255,255,255,.05);color:#cfe0f0;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 11px;font:600 12px Inter,system-ui;cursor:pointer}
+  #modes button.on{background:#2e6df0;border-color:#7fa8ff;color:#fff}
+  #vars{top:104px;left:14px;padding:8px 10px;display:none;gap:5px;flex-wrap:wrap;max-width:230px}
+  #vars button{background:rgba(255,255,255,.05);color:#bcd0e2;border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:4px 9px;font:600 10.5px Inter,system-ui;cursor:pointer}
+  #vars button.on{background:#7b5ea7;border-color:#b9a6e0;color:#fff}
+  #prof-caps{margin-top:9px}
+  #prof-caps .capt{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#86a0bb;margin-bottom:4px}
+  #prof-caps .cap{display:flex;align-items:center;gap:6px;font-size:10px;color:#bcd0e2;margin:2px 0}
+  #prof-caps .cap span{flex:0 0 64px}
+  #prof-caps .cap i{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+  #prof-caps .cap b{display:block;height:100%;background:linear-gradient(90deg,#5fb0e6,#7be0b0)}
+  /* políticas */
+  #pol{left:50%;transform:translateX(-50%);bottom:16px;padding:11px 13px;max-width:min(720px,calc(100vw - 28px))}
+  #pol .lab{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:#86a0bb;margin-bottom:7px}
+  #pol .chips{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  #pol .chips button{background:rgba(255,255,255,.05);color:#dbe7f3;border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:6px 12px;font:600 11.5px Inter,system-ui;cursor:pointer}
+  #pol .chips button.on{background:#2e6df0;border-color:#7fa8ff;color:#fff}
+  #pol .run{background:linear-gradient(135deg,#2f8f5a,#1f6e8c)!important;border-color:#7fe0b0!important;color:#fff!important;font-weight:800!important}
+  #pol .reset{opacity:.8}
+  /* resultado */
+  #res{top:58px;right:14px;width:236px;padding:13px 14px;display:none}
+  #res.show{display:block}
+  #res h3{margin:0 0 3px;font-size:13px;color:#fff} #res .psub{font-size:10.5px;color:#90a6bc;margin-bottom:10px}
+  #res .gauge{font-size:34px;font-weight:900;line-height:1;letter-spacing:-1px}
+  #res .gl{font-size:10px;color:#90a6bc;margin:2px 0 11px}
+  #res .seg{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-bottom:11px}
+  #res .seg i{display:block;height:100%}
+  #res .lbh{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#ff8a7a;margin-bottom:5px}
+  #res .lbi{display:flex;justify-content:space-between;font-size:11px;padding:2px 0;color:#dbe7f3;cursor:pointer}
+  #res .lbi:hover{color:#fff} #res .lbi b{color:#ff9f8f}
+  #res .cost{margin-top:10px;border-top:1px solid rgba(255,255,255,.1);padding-top:8px;font-size:10.5px;color:#9fb3c7}
+  /* ficha perfil */
+  #prof{right:14px;top:300px;width:236px;padding:12px 13px;display:none}
+  #prof.show{display:block}
+  #prof .x{position:absolute;top:8px;right:11px;cursor:pointer;color:#9fb3c4}
+  #prof h4{margin:0 0 6px;font-size:13px;color:#fff;max-width:200px}
+  #prof .tag{display:inline-block;font-size:10px;color:#bcd0e2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:2px 8px;margin:0 4px 4px 0}
+  #prof .imp{margin-top:8px;font-size:12px;font-weight:700}
+  .hud{position:fixed;left:18px;bottom:84px;font-size:11px;color:#7e93a8;pointer-events:none;line-height:1.6}
+  .vinc{position:fixed;left:50%;transform:translateX(-50%);bottom:2px;font-size:9.5px;color:#62788c;pointer-events:none}
+  .lbl{position:fixed;font-size:10px;font-weight:700;color:#dfeaf5;pointer-events:none;text-shadow:0 0 6px rgba(0,0,0,.95);transform:translate(-50%,-150%);white-space:nowrap}
+</style></head>
+<body>
+<canvas id="lienzo"></canvas>
+
+<div class="panel" id="modes">
+  <button id="m-con" class="on" data-en="✦ Constellation" data-es="✦ Constelación">✦ Constellation</button>
+  <button id="m-clu" data-en="⊞ Cluster" data-es="⊞ Clúster">⊞ Cluster</button>
+</div>
+<div class="panel" id="vars"></div>
+
+<div class="panel" id="pol">
+  <div class="lab" data-en="Simulate a public policy — watch each subgroup react" data-es="Simulá una política pública — mirá reaccionar a cada subgrupo">Simulate a public policy — watch each subgroup react</div>
+  <div class="chips" id="pol-chips"></div>
+</div>
+
+<div class="panel" id="res">
+  <h3 id="res-name">—</h3>
+  <div class="psub" id="res-sub"></div>
+  <div class="gauge" id="res-eq">—</div>
+  <div class="gl" data-en="population not left behind (outcome ≥ 0)" data-es="población no dejada atrás (resultado ≥ 0)">population not left behind (outcome ≥ 0)</div>
+  <div class="seg"><i id="seg-g" style="background:#37e08c"></i><i id="seg-n" style="background:#6b7787"></i><i id="seg-r" style="background:#ef5d52"></i></div>
+  <div class="lbh" data-en="Left behind / harmed" data-es="Dejados atrás / perjudicados">Left behind / harmed</div>
+  <div id="res-lbh"></div>
+  <div class="cost" id="res-cost"></div>
+</div>
+
+<div class="panel" id="prof">
+  <span class="x" id="prof-x">✕</span>
+  <h4 id="prof-name">—</h4>
+  <div id="prof-tags"></div>
+  <div id="prof-caps"></div>
+  <div class="imp" id="prof-imp"></div>
+</div>
+
+<div class="hud">
+  <span data-en="drag rotate · scroll zoom · click a cluster" data-es="arrastrar rotar · rueda zoom · clic en un cúmulo">drag rotate · scroll zoom · click a cluster</span><br>
+  <span data-en="84 illustrative sociodemographic profiles" data-es="84 perfiles sociodemográficos ilustrativos">84 illustrative sociodemographic profiles</span>
+</div>
+<div class="vinc" data-en="Illustrative model · synthetic archetypes from public aggregates · not real microdata"
+     data-es="Modelo ilustrativo · arquetipos sintéticos de agregados públicos · no son microdatos reales">Illustrative model · synthetic archetypes · not real microdata</div>
+<div id="labels"></div>
+
+<script src="../vendor/three.min.js"></script>
+<script>
+try {
+// ===================== 84 PERFILES HIPOTÉTICOS (deterministas) =====================
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const rng = mulberry32(20260610);
+const clamp01=x=>Math.max(0,Math.min(1,x));
+const SEC=[['Tourism','Turismo'],['Agriculture','Agro'],['Construction','Construcción'],['Commerce','Comercio'],['Services','Servicios'],['Public sector','Sector público'],['Informal','Informal'],['Retired','Jubilado/a']];
+const INC=[['low','bajo'],['mid','medio'],['high','alto']];
+const NAT=[['CR national','tico/a'],['Foreign resident','extranjero/a res.'],['Foreign seasonal','extranjero/a estac.']];
+const HOUS=[['owns','propia'],['rents','alquila'],['informal','informal']];
+const AGE=[['youth','joven'],['adult','adulto/a'],['senior','mayor']];
+const ZONE=[['Coast','Costa'],['Town','Pueblo'],['Inland','Tierra adentro'],['Hills','Cerros']];
+const SECCOL=[0x36c2e0,0x6fbf57,0xd9a441,0xe06fae,0x9b8cff,0x4f9af0,0xc8714a,0xb0b8c2]; // color por sector
+function pickW(arr,r){return Math.min(arr.length-1,Math.floor(r*arr.length));}
+const PROFILES=[];
+for(let i=0;i<84;i++){
+  const sec=i%8;
+  // zona correlacionada con sector
+  let zone; const rz=rng();
+  if(sec===0) zone=rz<0.6?0:1;            // turismo: costa/pueblo
+  else if(sec===1) zone=rz<0.6?2:3;       // agro: tierra adentro/cerros
+  else if(sec===7) zone=rz<0.7?0:1;       // jubilados: costa/pueblo
+  else if(sec===3||sec===4||sec===5) zone=rz<0.7?1:0;  // comercio/servicios/público: pueblo
+  else zone=pickW(ZONE,rz);
+  // nacionalidad correlacionada
+  let nat; const rn=rng();
+  if(sec===0||sec===7) nat = rn<0.45?1:(rn<0.65?2:0);
+  else if(sec===1||sec===2||sec===6) nat = rn<0.85?0:1;
+  else nat = rn<0.7?0:1;
+  // ingreso
+  let inc; const ri=rng();
+  if(nat>=1||sec===5) inc = ri<0.5?2:1;           // extranjeros/público: medio-alto
+  else if(sec===6||sec===1) inc = ri<0.6?0:1;     // informal/agro: bajo-medio
+  else inc = pickW(INC,ri);
+  // vivienda
+  let hous; const rh=rng();
+  if(inc===2) hous=rh<0.85?0:1;
+  else if(sec===6&&inc===0) hous=rh<0.5?2:1;
+  else hous=pickW(HOUS,rh);
+  const age = (sec===7)?2:pickW(AGE,rng());
+  // vulnerabilidad derivada [0..1]
+  let v=0; if(inc===0)v+=0.45; if(inc===1)v+=0.15; if(hous===2)v+=0.3; if(hous===1)v+=0.12;
+  if(sec===6)v+=0.2; if(sec===1)v+=0.08; if(age===2&&inc===0)v+=0.1; if(nat===0&&inc===0)v+=0.05;
+  v=Math.max(0,Math.min(1,v));
+  // peso poblacional (share) por plausibilidad
+  let w = 1 + rng()*2;
+  if(sec===0)w*=1.7; if(sec===1)w*=1.3; if(sec===6)w*=1.5; if(sec===4)w*=1.2; if(nat===2)w*=0.6; if(inc===2)w*=0.8;
+  // census/capitales FICTICIOS (ilustrativos, inspirados en el esquema; no son datos reales)
+  const edu = inc===2?2:(inc===1?(rng()<0.5?1:2):(rng()<0.55?0:1));
+  const hogar = 1 + Math.round(rng()*4) + (inc===0?1:0);
+  const internet = Math.round((inc===2?85:inc===1?60:35) + rng()*15);
+  const anos = nat===2?Math.round(rng()*4):nat===1?Math.round(3+rng()*15):Math.round(5+rng()*40);
+  const cap = {
+    pol: clamp01(0.18 + 0.25*(sec===5) + 0.18*(nat===0) + 0.15*(inc===2) - 0.12*v + rng()*0.18),
+    eco: clamp01(inc*0.32 + 0.12*(hous===0) + rng()*0.14),
+    soc: clamp01(0.30 + 0.22*(nat===0) + 0.15*(sec===6) - 0.10*v + rng()*0.18),
+    hid: clamp01(0.42 + 0.18*(zone!==0) - 0.20*v + rng()*0.18),
+    inm: clamp01(0.12 + 0.40*(hous===0) + 0.22*(zone===0&&inc===2) + rng()*0.14),
+  };
+  PROFILES.push({i,sec,zone,nat,inc,hous,age,v,w,edu,hogar,internet,anos,cap});
+}
+const totW=PROFILES.reduce((s,p)=>s+p.w,0);
+PROFILES.forEach(p=>p.share=p.w/totW*100);
+function pName(p,L){const a=AGE[p.age][L==='es'?1:0], s=(SEC[p.sec][L==='es'?1:0]).toLowerCase(), z=ZONE[p.zone][L==='es'?1:0];
+  return (L==='es'? (a.charAt(0).toUpperCase()+a.slice(1)+' · '+s+' · '+z) : (a.charAt(0).toUpperCase()+a.slice(1)+' '+s+' · '+z));}
+
+// ===================== POLÍTICAS + IMPACTO =====================
+const POLICIES=[
+  {id:'water', en:'Water tariff +20%', es:'Tarifa de agua +20%', cost:'₡0 (recauda)',
+   f:p=>{let s=-0.12; if(p.inc===0)s-=0.4; if(p.inc===2)s+=0.08; s-=0.3*p.v; if(p.sec===0&&p.inc===2)s-=0.05; return s;}},
+  {id:'school', en:'New school (town)', es:'Nueva escuela (pueblo)', cost:'₡350M',
+   f:p=>{let s=0; if(p.age===0)s+=0.5; if(p.inc<=1)s+=0.3; if(p.zone===1||p.zone===2)s+=0.2; if(p.nat===2)s-=0.05; return s;}},
+  {id:'bus', en:'Bus route to Nicoya', es:'Ruta de bus a Nicoya', cost:'₡120M/año',
+   f:p=>{let s=0; if(p.inc===0)s+=0.5; if(p.zone>=2)s+=0.3; if(p.sec===6||p.sec===1)s+=0.2; if(p.inc===2&&p.hous===0)s-=0.05; return s;}},
+  {id:'zmt', en:'Beach access rule (ZMT)', es:'Regla de playa (ZMT)', cost:'₡60M',
+   f:p=>{let s=0; if(p.nat===0&&p.zone===0)s+=0.45; if((p.sec===3||p.sec===0)&&p.nat===0)s+=0.25; if(p.nat>=1&&p.zone===0&&p.hous===0)s-=0.55; return s;}},
+  {id:'ibi', en:'Property tax update (IBI)', es:'Actualización de IBI', cost:'₡0 (recauda)',
+   f:p=>{let s=0; if(p.inc===2&&p.hous===0)s-=0.6; if(p.nat>=1&&p.zone===0)s-=0.3; if(p.inc===0)s+=0.16; if(p.sec===5)s+=0.05; return s;}},
+];
+function impact(p,pol){return Math.max(-1,Math.min(1, pol.f(p)));}
+
+// ===================== THREE.JS =====================
+const lienzo=document.getElementById('lienzo');
+const escena=new THREE.Scene(); escena.fog=new THREE.FogExp2(0x06080f,0.0016);
+const camara=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,0.5,4000);
+const render=new THREE.WebGLRenderer({canvas:lienzo,antialias:true}); render.setSize(innerWidth,innerHeight); render.setPixelRatio(Math.min(devicePixelRatio,2));
+const orbita={radio:330,azimut:0.6,polar:1.15,obj:new THREE.Vector3(0,0,0)}; let arr=false,uX=0,uY=0,auto=true;
+function ubicar(){const r=orbita.radio,a=orbita.azimut,p=orbita.polar;camara.position.set(r*Math.sin(p)*Math.cos(a),r*Math.cos(p),r*Math.sin(p)*Math.sin(a));camara.lookAt(orbita.obj);}
+lienzo.addEventListener('pointerdown',e=>{arr=true;auto=false;uX=e.clientX;uY=e.clientY});
+addEventListener('pointerup',()=>arr=false);
+addEventListener('pointermove',e=>{if(!arr)return;orbita.azimut+=(e.clientX-uX)*0.005;orbita.polar=Math.max(0.25,Math.min(1.45,orbita.polar-(e.clientY-uY)*0.005));uX=e.clientX;uY=e.clientY});
+lienzo.addEventListener('wheel',e=>{e.preventDefault();orbita.radio=Math.max(120,Math.min(620,orbita.radio+e.deltaY*0.2))},{passive:false});
+
+function glowTex(){const s=128,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');const gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.98)');gr.addColorStop(.45,'rgba(255,255,255,.32)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,s,s);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t;}
+const GLOW=glowTex();
+
+// --- layout constelación (similitud) ---
+const centerC=[];
+for(const p of PROFILES){
+  const ang=(p.sec/8)*Math.PI*2 + (rng()-0.5)*0.5;
+  const rad=46 + p.inc*34 + p.nat*10 + rng()*10;
+  const y=(p.age-1)*44 + (rng()-0.5)*22;
+  centerC.push(new THREE.Vector3(Math.cos(ang)*rad, y, Math.sin(ang)*rad));
+}
+// sub-offset determinista por perfil (esparce dentro de un grupo en modo cluster)
+const subOff=PROFILES.map((p,pi)=>{const a=pi*2.3999, r=8+(pi%6)*6.5; return new THREE.Vector3(Math.cos(a)*r,(pi%3-1)*11,Math.sin(a)*r);});
+// variables de agrupación (modo cluster) — segrega las partículas por la variable elegida
+const VARS={
+  sector:{n:8,val:p=>p.sec,lab:i=>SEC[i]},
+  income:{n:3,val:p=>p.inc,lab:i=>INC[i]},
+  age:{n:3,val:p=>p.age,lab:i=>AGE[i]},
+  nat:{n:3,val:p=>p.nat,lab:i=>NAT[i]},
+  zone:{n:4,val:p=>p.zone,lab:i=>ZONE[i]},
+  vuln:{n:3,val:p=>p.v<0.34?0:p.v<0.67?1:2,lab:i=>[['low vulner.','vulner. baja'],['mid vulner.','vulner. media'],['high vulner.','vulner. alta']][i]},
+};
+function groupCenter(idx,n){const ang=idx/n*Math.PI*2; const R=48+n*15; return new THREE.Vector3(Math.cos(ang)*R,0,Math.sin(ang)*R);}
+function clusterCenters(vk){const V=VARS[vk]; const out=[]; for(let pi=0;pi<PROFILES.length;pi++){const c=V.val(PROFILES[pi]); out.push(groupCenter(c,V.n).add(subOff[pi]));} return out;}
+// --- partículas: K por perfil ∝ share ---
+const parts=[]; let NP=0;
+const counts=PROFILES.map(p=>Math.max(12,Math.min(190,Math.round(p.share*40))));
+NP=counts.reduce((a,b)=>a+b,0);
+const pos=new Float32Array(NP*3), col=new Float32Array(NP*3), off=new Float32Array(NP*3), pidx=new Int32Array(NP);
+let k=0;
+for(let pi=0;pi<PROFILES.length;pi++){for(let n=0;n<counts[pi];n++){
+  const r=14*Math.cbrt(rng()), th=rng()*Math.PI*2, ph=Math.acos(2*rng()-1);
+  off[k*3]=r*Math.sin(ph)*Math.cos(th); off[k*3+1]=r*Math.sin(ph)*Math.sin(th)*0.7; off[k*3+2]=r*Math.cos(ph);
+  pidx[k]=pi; k++;
+}}
+const pgeo=new THREE.BufferGeometry(); pgeo.setAttribute('position',new THREE.BufferAttribute(pos,3)); pgeo.setAttribute('color',new THREE.BufferAttribute(col,3));
+const pmat=new THREE.PointsMaterial({size:2.6,map:GLOW,vertexColors:true,transparent:true,opacity:0.96,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,alphaTest:0.02});
+const cloud=new THREE.Points(pgeo,pmat); escena.add(cloud);
+pgeo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,0,0),700);  // grande: raycast siempre testea los puntos
+
+// --- nodos clicables por perfil (centro de cada subgrupo) ---
+const nodes=[];
+const ngeo=new THREE.SphereGeometry(2.2,12,10);
+for(let pi=0;pi<PROFILES.length;pi++){
+  const m=new THREE.Mesh(ngeo,new THREE.MeshBasicMaterial({color:0xffffff})); m.userData.pi=pi; nodes.push(m); escena.add(m);
+}
+// pool de etiquetas (solo categorías en modo cluster; nada flotante en constelación)
+const labelDivs=[]; let activeLabels=[];
+function syncLabelDivs(){const need=activeLabels.length; while(labelDivs.length<need){const el=document.createElement('div');el.className='lbl';document.getElementById('labels').appendChild(el);labelDivs.push(el);} for(let i=need;i<labelDivs.length;i++)labelDivs[i].style.display='none';}
+
+function baseColor(p){const c=new THREE.Color(SECCOL[p.sec]); c.offsetHSL(0,0,(p.inc-1)*0.06); return c;}
+let impColors=null; // null = modo base; si simulado, array de THREE.Color
+let thinking=false, thinkStart=0; const THINK=1.6;  // pulso "pensando" de las partículas al simular
+function applyColors(){
+  const tmp=new THREE.Color();
+  for(let i=0;i<NP;i++){const pi=pidx[i]; const c = impColors?impColors[pi]:baseColor(PROFILES[pi]); col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  pgeo.attributes.color.needsUpdate=true;
+  for(let pi=0;pi<nodes.length;pi++){const c=impColors?impColors[pi]:baseColor(PROFILES[pi]); nodes[pi].material.color.copy(c);}
+}
+
+// --- AI agents (quietos y sutiles; el "pensar" lo hacen las partículas) ---
+const agents=[];
+for(let a=0;a<5;a++){const m=new THREE.Mesh(new THREE.SphereGeometry(1.0,12,10),new THREE.MeshBasicMaterial({color:0xfff1a8,transparent:true,opacity:0.65}));
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffe066,blending:THREE.AdditiveBlending,transparent:true,opacity:0.4,depthWrite:false})); s.scale.set(6,6,1); m.add(s);
+  escena.add(m); agents.push({m, base:new THREE.Vector3(), ph:rng()*6.28});}
+
+// --- modo: constelación (con) <-> cluster (segrega por variable) ---
+let mode='con', curVar='sector';
+const centerNow=centerC.map(v=>v.clone()), centerGoal=centerC.map(v=>v.clone());
+function setGoals(){const g=(mode==='con')?centerC:clusterCenters(curVar); for(let i=0;i<centerGoal.length;i++)centerGoal[i].copy(g[i]); rebuildLabels();}
+function rebuildLabels(){
+  if(mode==='con'){ activeLabels=[]; }   // cada partícula es un subgrupo: sin etiquetas flotantes
+  else { const V=VARS[curVar]; const sh=new Array(V.n).fill(0); PROFILES.forEach(p=>sh[V.val(p)]+=p.share);
+    activeLabels=[]; for(let c=0;c<V.n;c++){ const gc=groupCenter(c,V.n).add(new THREE.Vector3(0,36,0)); const lab=V.lab(c), share=Math.round(sh[c]);
+      activeLabels.push({pos:gc, txt:()=>(L()==='es'?lab[1]:lab[0])+' · '+share+'%'}); } }
+  syncLabelDivs();
+}
+
+// ===================== UI =====================
+function L(){return (window.DemoLang&&DemoLang.get&&DemoLang.get())||'en';}
+let curPol=null;
+const chips=document.getElementById('pol-chips');
+function buildChips(){ chips.innerHTML='';
+  POLICIES.forEach(pol=>{const b=document.createElement('button'); b.dataset.id=pol.id; b.textContent=pol[L()]; b.onclick=()=>runPolicy(pol.id); if(curPol===pol.id)b.classList.add('on'); chips.appendChild(b);});
+  const reset=document.createElement('button'); reset.className='reset'; reset.textContent=L()==='es'?'↺ Reiniciar':'↺ Reset'; reset.onclick=resetSim; chips.appendChild(reset);
+}
+function resetSim(){curPol=null;impColors=null;thinking=false;applyColors();document.getElementById('res').classList.remove('show');document.getElementById('prof').classList.remove('show');buildChips();}
+function runPolicy(id){
+  curPol=id; const pol=POLICIES.find(p=>p.id===id);
+  impColors=PROFILES.map(p=>{const s=impact(p,pol); const c=new THREE.Color(); if(s>0.1)c.setHex(0x37e08c); else if(s<-0.1)c.setHex(0xef5d52); else c.setHex(0x6b7787); return c;});
+  for(let pi=0;pi<nodes.length;pi++) nodes[pi].material.color.copy(impColors[pi]);  // esferas al instante
+  thinking=true; thinkStart=reloj.elapsedTime;                                       // las partículas "piensan" y revelan
+  // métricas
+  let g=0,n=0,r=0; const harmed=[];
+  PROFILES.forEach(p=>{const s=impact(p,pol); if(s>0.1)g+=p.share; else if(s<-0.1){r+=p.share; harmed.push({p,s});} else n+=p.share;});
+  const notBehind=g+n;
+  const R=document.getElementById('res'); R.classList.add('show');
+  document.getElementById('res-name').textContent=pol[L()];
+  document.getElementById('res-sub').textContent=(L()==='es'?'Costo: ':'Cost: ')+pol.cost;
+  const eq=document.getElementById('res-eq'); eq.textContent=Math.round(notBehind)+'%'; eq.style.color = notBehind>=85?'#37e08c':notBehind>=70?'#e0c341':'#ef7a52';
+  document.getElementById('seg-g').style.width=g+'%'; document.getElementById('seg-n').style.width=n+'%'; document.getElementById('seg-r').style.width=r+'%';
+  const lb=document.getElementById('res-lbh'); lb.innerHTML='';
+  harmed.sort((a,b)=>a.s-b.s).slice(0,5).forEach(h=>{const d=document.createElement('div');d.className='lbi';
+    d.innerHTML='<span>'+pName(h.p,L())+'</span><b>'+Math.round(h.p.share)+'%</b>'; d.onclick=()=>showProfile(h.p.i); lb.appendChild(d);});
+  if(!harmed.length){const d=document.createElement('div');d.className='lbi';d.style.color='#7fe0b0';d.textContent=L()==='es'?'Nadie perjudicado 🎉':'No one harmed 🎉';lb.appendChild(d);}
+  document.getElementById('res-cost').textContent=(L()==='es'
+    ?('Beneficiados '+Math.round(g)+'% · neutros '+Math.round(n)+'% · perjudicados '+Math.round(r)+'%')
+    :('Benefit '+Math.round(g)+'% · neutral '+Math.round(n)+'% · harmed '+Math.round(r)+'%'));
+  buildChips();
+}
+function showProfile(pi){const p=PROFILES[pi]; const P=document.getElementById('prof'); P.classList.add('show');
+  const es=L()==='es';
+  document.getElementById('prof-name').textContent=pName(p,L());
+  const tg=document.getElementById('prof-tags'); tg.innerHTML='';
+  const EDU=[['primary','primaria'],['secondary','secundaria'],['higher','superior']];
+  const tags=[ SEC[p.sec][es?1:0], INC[p.inc][es?1:0]+(es?' ingreso':' income'), NAT[p.nat][es?1:0], HOUS[p.hous][es?1:0], ZONE[p.zone][es?1:0],
+    EDU[p.edu][es?1:0], (es?'hogar ':'household ')+p.hogar, (es?'internet ':'internet ')+p.internet+'%', (es?'≈':'≈')+p.share.toFixed(1)+'% '+(es?'pobl.':'pop.'), (es?'vulner. ':'vulner. ')+Math.round(p.v*100)+'%' ];
+  tags.forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;tg.appendChild(s);});
+  const caps=[['pol',es?'Político':'Political'],['eco',es?'Económico':'Economic'],['soc',es?'Social':'Social'],['hid',es?'Hídrico':'Water'],['inm',es?'Inmobiliario':'Real estate']];
+  document.getElementById('prof-caps').innerHTML = (es?'<div class="capt">Capitales</div>':'<div class="capt">Capitals</div>') +
+    caps.map(c=>'<div class="cap"><span>'+c[1]+'</span><i><b style="width:'+Math.round(p.cap[c[0]]*100)+'%"></b></i></div>').join('');
+  const im=document.getElementById('prof-imp');
+  if(curPol){const pol=POLICIES.find(x=>x.id===curPol);const sc=impact(p,pol);
+    im.textContent=(es?'Ante "':'Under "')+pol[L()]+'": '+(sc>0.1?(es?'beneficiado/a ✅':'benefits ✅'):sc<-0.1?(es?'perjudicado/a ⚠️':'harmed ⚠️'):(es?'sin cambio':'no change'));
+    im.style.color=sc>0.1?'#37e08c':sc<-0.1?'#ef7a52':'#9fb3c7';
+  } else { im.textContent=es?'Elegí una política para ver su reacción.':'Pick a policy to see its reaction.'; im.style.color='#9fb3c7'; }
+}
+document.getElementById('prof-x').onclick=()=>document.getElementById('prof').classList.remove('show');
+function setMode(m){mode=m; document.getElementById('m-con').classList.toggle('on',m==='con'); document.getElementById('m-clu').classList.toggle('on',m==='cluster'); document.getElementById('vars').style.display=(m==='cluster')?'flex':'none'; setGoals();}
+document.getElementById('m-con').onclick=()=>setMode('con');
+document.getElementById('m-clu').onclick=()=>setMode('cluster');
+const VARLABELS=[['sector','Sector','Sector'],['income','Income','Ingreso'],['age','Age','Edad'],['nat','Origin','Origen'],['zone','Zone','Zona'],['vuln','Vulnerability','Vulnerab.']];
+function buildVars(){const c=document.getElementById('vars'); c.innerHTML=''; VARLABELS.forEach(v=>{const b=document.createElement('button'); b.textContent=L()==='es'?v[2]:v[1]; if(curVar===v[0])b.classList.add('on'); b.onclick=()=>{curVar=v[0]; buildVars(); setGoals();}; c.appendChild(b);});}
+
+// click → cualquier partícula (o esfera-centro) abre la ficha de su subgrupo
+const ray=new THREE.Raycaster(); ray.params.Points={threshold:7}; const ndc=new THREE.Vector2();
+lienzo.addEventListener('click',e=>{ if(Math.abs(e.clientX-uX)>4)return; ndc.x=(e.clientX/innerWidth)*2-1; ndc.y=-(e.clientY/innerHeight)*2+1; ray.setFromCamera(ndc,camara);
+  const hits=ray.intersectObjects([cloud].concat(nodes),false);
+  for(const h of hits){ if(h.object===cloud && h.index!=null){ showProfile(pidx[h.index]); return; } if(h.object.userData && h.object.userData.pi!=null){ showProfile(h.object.userData.pi); return; } }
+});
+
+// ===================== LOOP =====================
+const reloj=new THREE.Clock();
+function animar(){requestAnimationFrame(animar);const dt=Math.min(reloj.getDelta(),0.05),t=reloj.elapsedTime;
+  if(mode==='con') orbita.azimut += dt*0.06;   // rotación lenta en la constelación
+  ubicar();
+  const ease=Math.min(1,dt*2.4);
+  for(let pi=0;pi<centerNow.length;pi++) centerNow[pi].lerp(centerGoal[pi],ease);
+  // partículas
+  for(let i=0;i<NP;i++){const c=centerNow[pidx[i]]; const j=t*0.6+i;
+    pos[i*3]=c.x+off[i*3]+Math.sin(j)*0.6; pos[i*3+1]=c.y+off[i*3+1]+Math.cos(j*1.1)*0.6; pos[i*3+2]=c.z+off[i*3+2]+Math.sin(j*0.9)*0.6;}
+  pgeo.attributes.position.needsUpdate=true;
+  for(let pi=0;pi<nodes.length;pi++) nodes[pi].position.copy(centerNow[pi]);
+  // etiquetas de categoría (solo en modo cluster)
+  for(let q=0;q<labelDivs.length;q++){const al=activeLabels[q], el=labelDivs[q]; if(!al){el.style.display='none';continue;}
+    const v=al.pos.clone().project(camara); if(v.z<1){el.style.display='block'; el.textContent=al.txt(); el.style.left=((v.x*0.5+0.5)*innerWidth)+'px'; el.style.top=((-v.y*0.5+0.5)*innerHeight)+'px';} else el.style.display='none';}
+  // AI agents quietos (solo un leve bob)
+  agents.forEach(ag=>{ag.m.position.set(ag.base.x, ag.base.y+Math.sin(t*0.5+ag.ph)*2.0, ag.base.z);});
+  // partículas: brillo idle suave; al simular, pulso "pensando" que revela el color
+  if(thinking){ const pr=Math.min(1,(t-thinkStart)/THINK), w=new THREE.Color(0xffffff), tm=new THREE.Color();
+    for(let i=0;i<NP;i++){const pi=pidx[i]; tm.copy(w).lerp(impColors[pi], pr*pr); col[i*3]=tm.r;col[i*3+1]=tm.g;col[i*3+2]=tm.b;}
+    pgeo.attributes.color.needsUpdate=true;
+    pmat.size=2.8 + (1-pr)*(2.0 + Math.sin(t*22)*1.2);
+    if(pr>=1){thinking=false; applyColors();}
+  } else { pmat.size=2.7 + Math.sin(t*1.8)*0.22; }
+  render.render(escena,camara);
+}
+function start(){
+  buildChips(); buildVars(); applyColors();
+  agents.forEach((a,i)=>{const ang=i/agents.length*Math.PI*2; a.base.set(Math.cos(ang)*118, 28+(i%2)*22, Math.sin(ang)*118); a.m.position.copy(a.base);});
+  setGoals();
+  animar();
+}
+addEventListener('resize',()=>{camara.aspect=innerWidth/innerHeight;camara.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
+window.addEventListener('demolang',()=>{buildChips(); buildVars(); rebuildLabels(); if(curPol)runPolicy(curPol);});
+start();
+} catch(__e){ window.__swarmErr = (((__e&&__e.message)||__e)+'') + ' @@ ' + (((__e&&__e.stack)||'').split('\n')[1]||''); console.error('SWARM ERROR', __e); }
+</script>
+<script src="../assets/demo.js"></script>
+<script>DemoUI.bar({ brandEn:"Nosara District · Digital Twin", brandEs:"Distrito de Nosara · Digital Twin", subEn:"Policy Swarm", subEs:"Enjambre de Políticas", foot:false });</script>
+</body></html>
