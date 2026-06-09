@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="NosaraTown · Nosara model" data-es="NosaraTown · maqueta de Nosara">NosaraTown · Nosara model</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #0e1726; font-family: system-ui, sans-serif; }
+  #app { width: 100vw; height: 100vh; display: block; }
+  #labels { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+  .lbl { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9); transform: translate(-50%,-130%); }
+  .lbl::after { content:""; display:block; width:5px; height:5px; margin:1px auto 0; background:currentColor;
+    border:1px solid #0b1622; border-radius:50%; }
+  .lbl.cmd { color:#8fd3a0; font-size:13px; }
+  #card { position: fixed; top: 58px; left: 14px; z-index: 10; max-width: 270px;
+    background: rgba(11,22,34,.8); backdrop-filter: blur(6px); border:1px solid rgba(120,170,210,.25);
+    border-radius:10px; padding:11px 13px; color:#dfeaf3; line-height:1.45; }
+  #card h1 { font-size:15px; color:#8fd3a0; margin-bottom:3px; }
+  #card .s { font-size:11px; color:#9fb3c4; } #card .hint { font-size:10.5px; color:#7f93a5; margin-top:7px; }
+  #ctrl { position: fixed; bottom: 14px; left: 14px; z-index:10; display:flex; gap:7px; flex-wrap:wrap; }
+  #ctrl button { background: rgba(11,22,34,.8); color:#cfe4d6; border:1px solid rgba(120,170,210,.3);
+    border-radius:8px; padding:7px 11px; font:600 12px system-ui; cursor:pointer; }
+  #ctrl button:hover { background: rgba(40,70,90,.85); } #ctrl button.on { background:#2f6f4f; border-color:#bff0cf; color:#fff; }
+  #tip { position: fixed; z-index:11; pointer-events:none; background:rgba(8,16,24,.9);
+    border:1px solid rgba(143,211,160,.5); color:#eaf6ee; font:600 12px system-ui; padding:5px 9px;
+    border-radius:7px; display:none; transform:translate(-50%,-150%); }
+  #load { position: fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:10px; background:#0e1726; color:#9fb3c4; font-size:13px; }
+  #load .bar { width:220px; height:4px; background:#1c2c3c; border-radius:2px; overflow:hidden; }
+  #load .bar > i { display:block; height:100%; width:0%; background:#8fd3a0; transition:width .2s; }
+  #cc { position: fixed; bottom: 6px; right: 10px; z-index:10; font-size:9.5px; color:#eef4fa; text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.7); }
+  #cc a { color:#bfe0ff; }
+  #matrix { position:fixed; inset:0; z-index:4; pointer-events:none; display:none; }
+  #matrix.on { display:block; }
+  #sensors { position:fixed; left:14px; top:176px; z-index:29; width:166px;
+    background:rgba(10,18,28,.86); backdrop-filter:blur(7px); border:1px solid rgba(60,225,150,.3);
+    border-radius:11px; padding:9px 11px; color:#e7f1ea; font:500 10.5px Inter,system-ui; display:none; }
+  #sensors.show { display:block; }
+  #sensors h4 { margin:0 0 5px; font-size:9px; letter-spacing:1.1px; text-transform:uppercase; color:#7fd8b0; display:flex; align-items:center; gap:5px; }
+  #sensors .dot { width:6px; height:6px; border-radius:50%; background:#37e08c; box-shadow:0 0 6px #37e08c; animation:spulse 1.5s infinite; }
+  @keyframes spulse { 50% { opacity:.35; } }
+  #sensors .srow { display:flex; justify-content:space-between; gap:6px; padding:2px 0; }
+  #sensors .srow b { color:#fff; font-weight:700; }
+  #sensors .x { position:absolute; top:7px; right:10px; cursor:pointer; color:#9fb3c4; font-size:13px; }
+  #sensors .src { margin-top:5px; font-size:8.5px; color:#8aa0b4; }
+  #whatif { position:fixed; left:14px; bottom:64px; z-index:30; width:238px; background:rgba(11,22,34,.94);
+    backdrop-filter:blur(8px); border:1px solid rgba(143,200,255,.3); border-radius:13px; padding:13px 14px; color:#e7f1ea; display:none; }
+  #whatif.show { display:block; }
+  #whatif h4 { margin:0 0 6px; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8fb0cd; }
+  #whatif .x { position:absolute; top:9px; right:12px; cursor:pointer; color:#9fb3c4; }
+  #whatif label { display:block; font-size:11.5px; margin:9px 0 3px; color:#cfe0d6; }
+  #whatif label b { color:#7fe3b6; float:right; }
+  #whatif input[type=range] { width:100%; accent-color:#37e08c; }
+  #whatif .out { margin-top:10px; font-size:11px; color:#9fb3c4; border-top:1px solid rgba(255,255,255,.08); padding-top:8px; line-height:1.5; }
+  .lbl { pointer-events:auto; cursor:pointer; }
+  .lbl:hover { text-decoration:underline; }
+  #info { position:fixed; right:14px; bottom:58px; z-index:30; width:min(310px, calc(100vw - 28px));
+    background:rgba(11,22,34,.93); backdrop-filter:blur(8px); border:1px solid rgba(143,211,160,.4);
+    border-radius:12px; padding:15px 16px 16px; color:#e7f1ea; display:none; box-shadow:0 16px 40px rgba(0,0,0,.55); }
+  #info.show { display:block; }
+  #info .ic { font-size:24px; line-height:1; }
+  #info h2 { font-size:16px; margin:5px 0 7px; color:#8fd3a0; }
+  #info p { font-size:12.5px; line-height:1.55; color:#cfe0d6; margin:0 0 13px; }
+  #info a.go { display:inline-block; background:#2f6f4f; color:#fff; text-decoration:none; font:600 12px system-ui;
+    padding:7px 14px; border-radius:8px; border:1px solid #bff0cf; }
+  #info a.go:hover { background:#388257; }
+  #info a.go.hide { display:none; }
+  #info .x { position:absolute; top:8px; right:12px; cursor:pointer; color:#9fb3c4; font-size:16px; }
+  #info .x:hover { color:#fff; }
+</style>
+</head>
+<body>
+  <canvas id="app"></canvas>
+  <div id="labels"></div>
+  <div id="card">
+    <h1>NosaraTown 🌴</h1>
+    <div class="s" data-i18n-html="1"
+      data-en="A playful district model with free <b>Kenney (CC0)</b> assets. At the center, the <b style='color:#8fd3a0'>CMD Office</b>."
+      data-es="Maqueta del distrito con modelos libres <b>Kenney (CC0)</b>. En el centro, la <b style='color:#8fd3a0'>Oficina del CMD</b>.">A playful district model with free Kenney (CC0) assets.</div>
+    <div class="hint" data-en="drag = rotate · scroll = zoom · click a name = details" data-es="arrastrar = girar · rueda = zoom · clic en un nombre = ficha">drag = rotate · scroll = zoom · click a name = details</div>
+  </div>
+  <div id="ctrl">
+    <button id="b-tour" data-en="▶ Tour" data-es="▶ Tour">▶ Tour</button>
+    <button id="b-smart" data-en="▦ Smart" data-es="▦ Smart">▦ Smart</button>
+    <button id="b-sensors" data-en="📊 Sensors" data-es="📊 Sensores">📊 Sensors</button>
+    <button id="b-whatif" data-en="🎛️ What-if" data-es="🎛️ Escenarios">🎛️ What-if</button>
+    <button id="b-rot" class="on" data-en="⟳ Spin" data-es="⟳ Giro">⟳ Spin</button>
+    <button id="b-cars" class="on" data-en="🚗 Traffic" data-es="🚗 Tráfico">🚗 Traffic</button>
+    <button id="b-night" data-en="🌙 Night" data-es="🌙 Noche">🌙 Night</button>
+    <button id="b-reset" data-en="⌖ Center" data-es="⌖ Centrar">⌖ Center</button>
+  </div>
+  <div id="tip"></div>
+  <canvas id="matrix"></canvas>
+  <div id="cc">Models: Kenney.nl · CC0 · Emmanuel G. — <a href="mailto:adcdesarrollocomunitario@gmail.com">adcdesarrollocomunitario@gmail.com</a></div>
+  <div id="info">
+    <span class="x" id="info-x">✕</span>
+    <div class="ic" id="info-ic">📍</div>
+    <h2 id="info-t"></h2>
+    <p id="info-d"></p>
+    <a class="go" id="info-go" target="_blank" rel="noopener"></a>
+  </div>
+  <div id="whatif">
+    <span class="x" id="wi-x">✕</span>
+    <h4 data-en="What-if simulator" data-es="Simulador de escenarios">What-if simulator</h4>
+    <label><span data-en="Population growth" data-es="Crecimiento poblacional">Population growth</span> <b id="wi-g">0%</b></label>
+    <input id="wi-grow" type="range" min="0" max="100" value="0">
+    <label><span data-en="Water demand" data-es="Demanda de agua">Water demand</span> <b id="wi-w">100%</b></label>
+    <input id="wi-water" type="range" min="50" max="160" value="100">
+    <div class="out" id="wi-out"></div>
+  </div>
+  <div id="sensors">
+    <span class="x" id="se-x">✕</span>
+    <h4><span class="dot"></span><span data-en="Live sensors" data-es="Sensores en vivo">Live sensors</span></h4>
+    <div class="srow"><span data-en="💧 Water tank" data-es="💧 Tanque de agua">💧 Water tank</span><b id="se-water">—</b></div>
+    <div class="srow"><span data-en="⚡ Energy (CMD)" data-es="⚡ Energía (CMD)">⚡ Energy (CMD)</span><b id="se-energy">—</b></div>
+    <div class="srow"><span data-en="🚗 Traffic" data-es="🚗 Tráfico">🚗 Traffic</span><b id="se-traffic">—</b></div>
+    <div class="srow"><span data-en="👥 Occupancy" data-es="👥 Ocupación">👥 Occupancy</span><b id="se-occ">—</b></div>
+    <div class="srow"><span data-en="🌱 Soil moisture" data-es="🌱 Humedad de suelo">🌱 Soil moisture</span><b id="se-soil">—</b></div>
+    <div class="src" data-en="simulated IoT · real-time" data-es="IoT simulado · tiempo real">simulated IoT · real-time</div>
+  </div>
+  <div id="load"><div data-en="Loading NosaraTown…" data-es="Cargando NosaraTown…">Loading NosaraTown…</div><div class="bar"><i id="loadbar"></i></div></div>
+
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+  // ---- rng determinista ----
+  let _s = 20260607;
+  const rnd = () => { _s = (_s * 1664525 + 1013904223) % 4294967296; return _s / 4294967296; };
+  const rr = (a, b) => a + (b - a) * rnd();
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+
+  // ---- escena ----
+  const canvas = document.getElementById('app');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const SKY_DAY = new THREE.Color(0x9ecbe6), SKY_NIGHT = new THREE.Color(0x0f1830);
+  scene.background = SKY_DAY.clone();
+  scene.fog = new THREE.Fog(SKY_DAY.clone(), 180, 420);
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 2000);
+  let HOME = new THREE.Vector3(92, 80, 116); camera.position.copy(HOME);
+
+  const labelRenderer = new CSS2DRenderer({ element: document.getElementById('labels') });
+  labelRenderer.setSize(innerWidth, innerHeight);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 40; controls.maxDistance = 420;
+  controls.autoRotate = true; controls.autoRotateSpeed = 0.5; controls.target.set(0, 4, 0);
+
+  const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x6a5a40, 0.9); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff2da, 1.25);
+  sun.position.set(90, 130, 60); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  const sc = sun.shadow.camera; sc.left = -160; sc.right = 160; sc.top = 160; sc.bottom = -160; sc.near = 1; sc.far = 460;
+  sun.shadow.bias = -0.0005; scene.add(sun);
+  const amb = new THREE.AmbientLight(0xffffff, 0.2); scene.add(amb);
+
+  const world = new THREE.Group(); scene.add(world);
+  const clickable = [];
+  const M = (c, r = 0.9) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0, flatShading: true });
+
+  // ---- carga de modelos Kenney (GLB) ----
+  const KEYS = {
+    houses: ['sub_building-type-a', 'sub_building-type-b', 'sub_building-type-c', 'sub_building-type-d',
+             'sub_building-type-e', 'sub_building-type-f', 'sub_building-type-g', 'sub_building-type-h'],
+    housesPlain: ['sub_building-type-a', 'sub_building-type-c', 'sub_building-type-g', 'sub_building-type-h'],  // sin paneles
+    com: ['com_building-a', 'com_building-b', 'com_building-c', 'com_building-d', 'com_building-e', 'com_building-f'],
+    palms: ['nat_tree_palm', 'nat_tree_palmBend', 'nat_tree_palmTall', 'nat_tree_palmDetailedTall'],
+    trees: ['nat_tree_default', 'nat_tree_oak', 'nat_tree_fat', 'nat_tree_thin', 'nat_tree_default_dark'],
+    dry: ['nat_tree_default_fall', 'nat_tree_fat_fall'],   // bosque seco guanacasteco (dorado)
+    cars: ['car_sedan', 'car_suv', 'car_taxi', 'car_van', 'car_truck', 'car_delivery', 'car_tractor'],
+    extra: ['sub_fence', 'sub_tree-small', 'sub_planter', 'nat_plant_bush', 'nat_plant_bushSmall',
+            'nat_grass_large', 'nat_plant_flatTall', 'nat_rock_smallA',
+            'com_detail-parasol-a', 'com_detail-parasol-b', 'car_ambulance', 'com_building-d'],
+  };
+  const ALL = [...new Set([...KEYS.houses, ...KEYS.com, ...KEYS.palms, ...KEYS.trees, ...KEYS.dry, ...KEYS.cars, ...KEYS.extra])];
+  const MODELS = {};
+  const ROOF_TEX = []; let roofPick = 0;   // variantes de color de techo para las casas
+  const loadImg = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
+  const loader = new GLTFLoader();
+  const loadOne = (key) => new Promise((res) => {
+    const i = key.indexOf('_');               // 'sub_building-type-a' -> assets/sub/building-type-a.glb
+    const url = `assets/${key.slice(0, i)}/${key.slice(i + 1)}.glb`;
+    loader.load(url, (g) => {
+      const o = g.scene; const b = new THREE.Box3().setFromObject(o); const sz = new THREE.Vector3(); b.getSize(sz);
+      MODELS[key] = { o, sz };
+      res();
+    }, undefined, (e) => { console.warn('fallo modelo', key, e); res(); });
+  });
+
+  // coloca una instancia auto-ajustada (footprint = fit, o altura = fitH), base al suelo, centrada en (x,z)
+  function place(key, x, z, opt = {}) {
+    const m = MODELS[key]; if (!m) return null;
+    const o = m.o.clone(true);
+    let s = opt.scale ?? 1;
+    if (opt.fit) s = opt.fit / Math.max(m.sz.x, m.sz.z);
+    if (opt.fitH) s = opt.fitH / m.sz.y;
+    // TOPE de altura: en Nosara nada de 3 plantas. Edificios -> máx 2 plantas (~3.3 m c/u)
+    const isBldg = /^(sub_building|com_building|com_low-detail)/.test(key);
+    const capF = opt.capFloors ?? (isBldg ? 2 : null);
+    if (capF && m.sz.y * s > capF * 3.3) s = (capF * 3.3) / m.sz.y;
+    o.scale.setScalar(s); o.rotation.y = opt.rotY ?? 0;
+    o.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(o);
+    o.position.x += x - (b.min.x + b.max.x) / 2;
+    o.position.z += z - (b.min.z + b.max.z) / 2;
+    o.position.y += -b.min.y + (opt.y ?? 0);
+    o.traverse((c) => { if (c.isMesh) { c.castShadow = opt.shadow !== false; c.receiveShadow = true; if (opt.name) { c.userData.name = opt.name; clickable.push(c); } } });
+    // techos de colores variados en las casas (clona material y cambia la textura)
+    if (/^sub_building/.test(key) && ROOF_TEX.length) {
+      const tex = ROOF_TEX[(roofPick++) % ROOF_TEX.length];
+      o.traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.map = tex; c.material.needsUpdate = true; } });
+    }
+    world.add(o); return o;
+  }
+
+  // ---- terreno, caminos, mar ----  (3x3 = 9 cuadras = síntesis del distrito)
+  const B = 22, R = 8, P = B + R, N = 2;     // N=2 -> 5x5 (25 cuadras)
+  const span = (2 * N + 1) * P;
+  // escala de cámara/escena al tamaño de la ciudad
+  HOME = new THREE.Vector3(span * 1.02, span * 0.9, span * 1.28); camera.position.copy(HOME);
+  controls.target.set(0, 4, 0); controls.maxDistance = span * 4;
+  scene.fog.near = span * 1.2; scene.fog.far = span * 3.6;
+  const at = (i, j) => [i * P, j * P];
+  // suelo base: verde-tostado de Guanacaste (no selva)
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(span + 200, span + 200), M(0x8f9f57));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.position.y = -0.03; world.add(ground);
+  // tile de cuadra con color propio (potrero, pueblo, costa…)
+  function groundTile(cx, cz, color, w = B + 2, d = B + 2) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), M(color)); t.position.set(cx, 0.0, cz); t.receiveShadow = true; world.add(t); return t;
+  }
+  // ---- CAMINOS pavimentados (asfalto + línea) ----
+  const matAsphalt = M(0x3b4148, 1.0), matGravel = M(0xb8a06a, 1.0), matLine = M(0xe7d98a);
+  function road(horizontal, p, paved) {
+    const w = horizontal ? span + R : R, d = horizontal ? R : span + R;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), paved ? matAsphalt : matGravel);
+    m.position.set(horizontal ? 0 : p, 0.04, horizontal ? p : 0); m.receiveShadow = true; world.add(m);
+    if (paved) {  // línea discontinua central
+      const n = Math.floor((horizontal ? w : d) / 6);
+      for (let k = 0; k < n; k++) {
+        const o = -((horizontal ? w : d) / 2) + 3 + k * 6;
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(horizontal ? 2.4 : 0.3, 0.02, horizontal ? 0.3 : 2.4), matLine);
+        dash.position.set(horizontal ? o : p, 0.11, horizontal ? p : o); world.add(dash);
+      }
+    }
+  }
+  // todas las calles pavimentadas (asfalto + línea discontinua)
+  for (let i = -N; i <= N + 1; i++) { const p = (i - 0.5) * P; road(true, p, true); road(false, p, true); }
+
+  // ---- helpers procedurales (lo "nosareño" que el pack no trae) ----
+  function redCross(x, y, z) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.6, 0.15), M(0xd23b3b)));
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 0.15), M(0xd23b3b)));
+    g.position.set(x, y, z); world.add(g);
+  }
+  function waterTank(x, z) {
+    const g = new THREE.Group();
+    for (const dx of [-2, 2]) for (const dz of [-2, 2]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 7, 0.6), M(0x8a8f96)); leg.position.set(dx, 3.5, dz); leg.castShadow = true; g.add(leg); }
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 4, 18), M(0x4f93c4)); tank.position.y = 9; tank.castShadow = true; g.add(tank);
+    tankMesh = tank;   // referencia para el simulador What-if
+    const top = new THREE.Mesh(new THREE.ConeGeometry(3.6, 1.6, 18), M(0x3f7aa6)); top.position.y = 11.8; g.add(top);
+    g.position.set(x, 0, z); g.traverse((c) => { if (c.isMesh) { c.userData.name = 'ASADA · community water'; clickable.push(c); } }); world.add(g);
+  }
+  let tankMesh = null;
+  function steeple(x, z) { // campanario simple para la iglesia
+    const t = new THREE.Mesh(new THREE.BoxGeometry(2.4, 7, 2.4), M(0xf3efe6)); t.position.set(x, 3.5, z); t.castShadow = true; world.add(t);
+    const r = new THREE.Mesh(new THREE.ConeGeometry(2.0, 2.4, 4), M(0xb06a44)); r.rotation.y = Math.PI / 4; r.position.set(x, 8.2, z); world.add(r);
+    const cv = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.1, 0.2), M(0xe8d27a)); cv.position.set(x, 9.8, z); world.add(cv);
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.2, 0.2), M(0xe8d27a)); ch.position.set(x, 10.1, z); world.add(ch);
+  }
+  // Oficina del CMD: edificio institucional de UNA planta, ancho y bajo
+  function cmdOffice(cx, cz) {
+    const W = 13, H = 3.6, D = 8;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(W + 0.5, 0.6, D + 0.5), M(0x2f6f4f)); base.position.set(cx, 0.3, cz); base.receiveShadow = true; world.add(base);
+    const main = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), M(0xf3f1ea)); main.position.set(cx, 0.6 + H / 2, cz); main.castShadow = true; main.receiveShadow = true;
+    main.userData.name = 'Municipal District Council (CMD) Office'; clickable.push(main); world.add(main);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 0.9, 0.35, D + 0.9), M(0x6f7a83)); roof.position.set(cx, 0.6 + H + 0.17, cz); roof.castShadow = true; world.add(roof);
+    const fascia = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 0.5, D + 0.2), M(0x2f6f4f)); fascia.position.set(cx, 0.6 + H - 0.1, cz); world.add(fascia);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 0.16), M(0x355e4a)); door.position.set(cx, 0.6 + 1.1, cz + D / 2 + 0.02); world.add(door);
+    for (const dx of [-5, -3, 3, 5]) { const win = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.3, 0.12), M(0x9cc7e0)); win.position.set(cx + dx, 0.6 + 1.9, cz + D / 2 + 0.02); world.add(win); }
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.95, 0.16), M(0x123322)); sign.position.set(cx, 0.6 + H - 0.05, cz + D / 2 - 0.25); world.add(sign);
+  }
+  function flag(x, z, col = 0x8fd3a0) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 11, 8), M(0xaab3bd)); pole.position.set(x, 5.5, z); world.add(pole);
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 0.06), M(col)); fl.position.set(x + 1.2, 9.6, z); world.add(fl);
+  }
+  // bandera con franjas (CR / Guanacaste)
+  function flagStriped(x, z, stripes, h = 11) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, h, 8), M(0xc8ccd0)); pole.position.set(x, h / 2, z); pole.castShadow = true; world.add(pole);
+    const fw = 2.8, fh = 1.7, top = h - 0.8, sh = fh / stripes.length;
+    stripes.forEach((c, i) => { const s = new THREE.Mesh(new THREE.BoxGeometry(fw, sh + 0.01, 0.05), M(c)); s.position.set(x + fw / 2 + 0.1, top - (i + 0.5) * sh, z); world.add(s); });
+  }
+  const flagCR = (x, z) => flagStriped(x, z, [0x0b3b8f, 0xffffff, 0xd7222a, 0xd7222a, 0xffffff, 0x0b3b8f]);   // Costa Rica
+  const flagGuana = (x, z) => flagStriped(x, z, [0x2a6fb0, 0x2a6fb0, 0xffffff]);                              // Guanacaste (azul/blanco)
+  // kiosko / gazebo para el parque
+  function gazebo(cx, cz) {
+    const g = new THREE.Group();
+    g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 0.25, 6), M(0xcdbfa0)), {})); g.children[0].position.y = 0.12;
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.6, 8), M(0xefe6d2)); post.position.set(Math.cos(a) * 1.8, 1.3, Math.sin(a) * 1.8); post.castShadow = true; g.add(post); }
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.5, 6), M(0xb06a44)); roof.position.y = 3.4; roof.castShadow = true; g.add(roof);
+    g.position.set(cx, 0, cz); g.traverse((m) => { if (m.isMesh) { m.userData.name = 'Community park'; clickable.push(m); } }); world.add(g);
+  }
+  function cancha(x, z) {
+    const f = new THREE.Mesh(new THREE.BoxGeometry(11, 0.08, 7), M(0x4f9a4f)); f.position.set(x, 0.06, z); f.receiveShadow = true; world.add(f);
+    for (const s of [-1, 1]) { const goal = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 0.12), M(0xffffff)); goal.position.set(x + s * 4.7, 0.6, z); world.add(goal); }
+  }
+  function pool(x, z) { const p = new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 4), M(0x49b6d6)); p.position.set(x, 0.12, z); world.add(p); }
+  // caja genérica centrada en (x,y,z) con base controlada por y
+  function box2(x, y, z, w, h, color, d) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d ?? 0.15), M(color)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; world.add(m); return m; }
+  // techo a dos aguas (prisma triangular)
+  function gable(w, d, h, color, x, baseY, z, ry = 0) {
+    const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.lineTo(-w / 2, 0);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2);
+    const m = new THREE.Mesh(g, M(color)); m.castShadow = true; m.position.set(x, baseY, z); m.rotation.y = ry; world.add(m); return m;
+  }
+  function surfboard(x, z) { const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 2, 4, 8), M(pick([0xe9806e, 0x2bb3a3, 0xf2b441, 0x6fb7d6]))); s.rotation.set(0, rr(0, 3), 1.45); s.position.set(x, 1, z); world.add(s); }
+  // MOTO low-poly con motociclista (en Nosara hay muchas) — adelante = +Z
+  function makeMoto(col) {
+    const g = new THREE.Group(); const dark = 0x23282e;
+    const wheelG = new THREE.CylinderGeometry(0.36, 0.36, 0.16, 14);
+    for (const z of [0.72, -0.72]) { const w = new THREE.Mesh(wheelG, M(0x161616)); w.rotation.z = Math.PI / 2; w.position.set(0, 0.36, z); w.castShadow = true; g.add(w); }
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 1.1), M(col)); frame.position.set(0, 0.7, 0); frame.castShadow = true; g.add(frame);
+    const tank = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.24, 0.42), M(col)); tank.position.set(0, 0.92, 0.16); g.add(tank);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.13, 0.5), M(dark)); seat.position.set(0, 0.95, -0.28); g.add(seat);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.07, 0.07), M(dark)); bar.position.set(0, 1.04, 0.6); g.add(bar);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, 0.34), M(pick([0x2bb3a3, 0xe9806e, 0xf2b441, 0xefe6d2, 0x6fb7d6]))); body.position.set(0, 1.32, -0.1); body.castShadow = true; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), M(0xe0b48a)); head.position.set(0, 1.72, -0.04); g.add(head);
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), M(pick([0xd23b3b, 0x2a5599, 0x222222, 0xffffff, 0xf2b441]))); helmet.position.set(0, 1.74, -0.04); g.add(helmet);
+    return g;
+  }
+  function addMoto(x, z, rotY = 0) {
+    const g = makeMoto(pick([0xd23b3b, 0x2a5599, 0x2f6f4f, 0x222831, 0xe9806e, 0xefe6d2]));
+    g.position.set(x, 0, z); g.rotation.y = rotY;
+    g.traverse((c) => { if (c.isMesh) { c.userData.name = 'Motorcycle'; clickable.push(c); } });
+    world.add(g); return g;
+  }
+
+  function palmsAround(cx, cz, n) { for (let k = 0; k < n; k++) place(pick(KEYS.palms), cx + rr(-8, 8), cz + rr(-8, 8), { fitH: rr(6, 9), shadow: true }); }
+  function treesAround(cx, cz, n, set = KEYS.trees) { for (let k = 0; k < n; k++) place(pick(set), cx + rr(-9, 9), cz + rr(-9, 9), { fitH: rr(4.5, 7.5), shadow: true }); }
+  // cerca de potrero BAJA (postes + 2 rieles), no un muro
+  function fenceRing(cx, cz, h = B / 2 - 2) {
+    const wood = M(0x6f5436);
+    for (const [x0, z0, x1, z1] of [[-h, -h, h, -h], [-h, h, h, h], [-h, -h, -h, h], [h, -h, h, h]]) {
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      for (const ry of [0]) { void ry; }
+      for (const y of [0.95, 0.55]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(x0 === x1 ? 0.1 : len, 0.1, x0 === x1 ? len : 0.1), wood);
+        rail.position.set(cx + (x0 + x1) / 2, y, cz + (z0 + z1) / 2); world.add(rail);
+      }
+      const n = Math.max(2, Math.round(len / 3.2));
+      for (let k = 0; k <= n; k++) { const t = k / n; const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.16), wood); post.position.set(cx + x0 + (x1 - x0) * t, 0.62, cz + z0 + (z1 - z0) * t); post.castShadow = true; world.add(post); }
+    }
+  }
+  // vaca low-poly (ganadería guanacasteca) — adelante = +Z
+  function makeCow() {
+    const g = new THREE.Group(); const wh = 0xf3efe6, br = 0x6b4a32;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.85, 1.7), M(wh)); body.position.y = 1.0; body.castShadow = true; g.add(body);
+    for (const p of [[-0.5, -0.4], [-0.5, 0.55], [0.32, 0.5]]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), M(br)); sp.position.set(p[0], 1.05, p[1]); g.add(sp); }
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), M(wh)); head.position.set(0, 1.15, 1.0); g.add(head);
+    const sn = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.35, 0.2), M(0xcf9b8e)); sn.position.set(0, 1.05, 1.32); g.add(sn);
+    for (const dx of [-0.3, 0.3]) for (const dz of [-0.6, 0.6]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.1, 0.22), M(br)); leg.position.set(dx, 0.55, dz); g.add(leg); }
+    return g;
+  }
+  function addCow(x, z, rotY = 0) { const c = makeCow(); c.position.set(x, 0, z); c.rotation.y = rotY; c.traverse((m) => { if (m.isMesh) { m.userData.name = 'Cattle (pasture)'; clickable.push(m); } }); world.add(c); return c; }
+  // ---- personitas low-poly (vecinos conversando, dentro de las cuadras) ----
+  const PERSON_COL = [0xd23b3b, 0x2a5599, 0x2f6f4f, 0xefe6d2, 0xe9806e, 0xf2b441, 0x7b5ea7];
+  function makePerson(col) {
+    const g = new THREE.Group();
+    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.7, 0.24), M(0x3a4a5a)); legs.position.y = 0.35; g.add(legs);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.6, 0.28), M(col)); torso.position.y = 0.98; g.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), M(0xe0b48a)); head.position.y = 1.42; g.add(head);
+    g.traverse((c) => { if (c.isMesh) c.castShadow = true; });
+    return g;
+  }
+  // dos personas mirándose (conversando) en (cx,cz)
+  function chatPair(cx, cz, rot = 0) {
+    const a = makePerson(pick(PERSON_COL)); a.position.set(cx - 0.6, 0, cz); a.rotation.y = Math.PI / 2 + rot; world.add(a);
+    const b = makePerson(pick(PERSON_COL)); b.position.set(cx + 0.6, 0, cz + rr(-0.2, 0.2)); b.rotation.y = -Math.PI / 2 + rot; world.add(b);
+    if (rnd() < 0.4) { const c = makePerson(pick(PERSON_COL)); c.position.set(cx + rr(-0.3, 0.3), 0, cz + 0.8); c.rotation.y = Math.PI + rot; world.add(c); }
+  }
+  // ---- contenido de cuadra: barrio tico (sin palmeras, con árbol de bosque seco) ----
+  function residential(cx, cz, name) {
+    const n = 2 + Math.floor(rnd() * 2);
+    for (let k = 0; k < n; k++) place(pick(KEYS.housesPlain), cx + rr(-6, 6), cz + rr(-6, 6), { fit: rr(6.5, 8.5), rotY: (Math.floor(rnd() * 4)) * Math.PI / 2, name });
+    treesAround(cx, cz, 1 + Math.floor(rnd() * 2), rnd() < 0.4 ? KEYS.dry : KEYS.trees);
+    if (rnd() < 0.5) place(pick(KEYS.cars), cx + rr(-7, 7), cz + rr(-7, 7), { fit: 4, rotY: rr(0, 6), name });
+    if (rnd() < 0.5) place('nat_plant_bush', cx + rr(-8, 8), cz + rr(-8, 8), { fit: 2.5, shadow: false });
+  }
+  // ---- potrero / finca ganadera (lo que más hay en el distrito) ----
+  function finca(cx, cz, name, dry) {
+    groundTile(cx, cz, dry ? 0xb7a653 : 0x86a64e);   // pasto seco o verde
+    fenceRing(cx, cz);
+    place(pick(KEYS.housesPlain), cx + rr(-6, 6), cz + rr(-7, -3), { fit: 7, capFloors: 1, name });   // casa de finca (1 planta)
+    const ncow = 3 + Math.floor(rnd() * 3); for (let k = 0; k < ncow; k++) addCow(cx + rr(-7, 7), cz + rr(0, 7), rr(0, 6));
+    treesAround(cx, cz, 2, dry ? KEYS.dry : KEYS.trees);
+    for (let k = 0; k < 4; k++) place(pick(['nat_grass_large', 'nat_plant_flatTall']), cx + rr(-8, 8), cz + rr(-8, 8), { fit: 2, shadow: false });
+    if (rnd() < 0.5) place('car_tractor', cx + rr(-5, 5), cz + rr(-6, -2), { fit: 5, rotY: rr(0, 6), name });
+  }
+
+  // ---- landmarks ----
+  const labels = [];
+  function addLabel(x, y, z, t, cls) { const el = document.createElement('div'); el.className = 'lbl' + (cls ? ' ' + cls : ''); el.textContent = t; el.title = 'ⓘ'; el.addEventListener('click', (ev) => { ev.stopPropagation(); openFromName(t); }); const o = new CSS2DObject(el); o.position.set(x, y, z); world.add(o); }
+
+  function build() {
+    let p;
+    // === 9 cuadras = SÍNTESIS del distrito ===
+    // COMERCIO del pueblo + POLICÍA (N) — solo edificios de 2 plantas
+    p = at(0, -1); groundTile(p[0], p[1], 0x9a9c63);
+    place('com_building-b', p[0] - 6, p[1] - 1, { fit: 8, capFloors: 2, name: 'Soda / shop' });
+    place('com_building-c', p[0] + 1, p[1] - 2, { fit: 7, capFloors: 2, name: 'Grocery' });
+    place('com_detail-parasol-a', p[0] - 9, p[1] + 5, { fit: 3, name: 'Soda / shop' });
+    place('com_detail-parasol-b', p[0] - 6, p[1] + 5.5, { fit: 3 });
+    // Policía
+    place('com_building-f', p[0] + 7, p[1] + 4, { fit: 6, capFloors: 2, name: 'Police station' });
+    box2(p[0] + 7, 4.2, p[1] + 6.7, 1.8, 1.0, 0x1f4ea1); flag(p[0] + 10, p[1] + 6, 0x1f4ea1);
+    place('car_sedan', p[0] + 10, p[1] + 8, { fit: 4.2, name: 'Patrol car' });
+    addLabel(p[0] - 4, 8, p[1], 'Commerce'); addLabel(p[0] + 7, 7, p[1] + 4, 'Police');
+    // SALUD y EMERGENCIAS: Clínica + Cruz Roja + ambulancias (NO)
+    p = at(-1, -1); groundTile(p[0], p[1], 0x96a85a);
+    place('com_building-d', p[0] - 5, p[1] - 5, { fit: 8, capFloors: 2, name: 'Clinic' }); redCross(p[0] - 5, 4.4, p[1] - 1.4);
+    place('com_building-c', p[0] + 5, p[1] - 5, { fit: 7, capFloors: 2, name: 'Red Cross' }); redCross(p[0] + 5, 4.0, p[1] - 1.6);
+    place('car_ambulance', p[0] + 2.5, p[1] + 1, { fit: 4.5, name: 'Ambulance' }); place('car_ambulance', p[0] + 6.5, p[1] + 1, { fit: 4.5, name: 'Ambulance' });
+    treesAround(p[0] - 6, p[1] + 5, 2);
+    addLabel(p[0] - 5, 7, p[1] - 5, 'Clinic'); addLabel(p[0] + 5, 7, p[1] - 5, 'Red Cross');
+    // IGLESIA simple: nave de 1 planta + torre con cruz + casa (NE)
+    p = at(1, -1); groundTile(p[0], p[1], 0x9aa85a);
+    const nave = box2(p[0] + 1, 1.6, p[1] + 1, 6, 3.2, 0xf3efe6, 9); nave.userData.name = 'Church'; clickable.push(nave);
+    gable(6.3, 9.3, 1.7, 0xb06a44, p[0] + 1, 3.2, p[1] + 1);
+    steeple(p[0] - 3.6, p[1] - 2.5);
+    place(pick(KEYS.housesPlain), p[0] + 6.5, p[1] + 6.5, { fit: 6.5, capFloors: 1, name: 'Parish house' }); treesAround(p[0] + 7, p[1] - 5, 1);
+    addLabel(p[0] - 3.6, 11, p[1] - 2.5, 'Church');
+    // AGUA: ASADA (O — movida a la izquierda del CMD)
+    p = at(-1, 0); groundTile(p[0], p[1], 0x7f9e4c);
+    waterTank(p[0] - 2, p[1] - 2); place('sub_building-type-h', p[0] + 5, p[1] + 4, { fit: 5, capFloors: 1, name: 'ASADA · community water' });
+    treesAround(p[0] + 5, p[1] + 1, 3); place('nat_rock_smallA', p[0] + 7, p[1] - 5, { fit: 2.5, shadow: false });
+    addLabel(p[0] - 2, 13, p[1] - 2, 'ASADA');
+    // PARQUE COMUNITARIO (E — a la derecha del CMD, al sur de la Iglesia)
+    p = at(1, 0); groundTile(p[0], p[1], 0x6fa048);
+    gazebo(p[0], p[1]); treesAround(p[0], p[1], 4);
+    place('sub_planter', p[0] - 6, p[1] + 5, { fit: 3, shadow: false }); place('sub_planter', p[0] + 6, p[1] - 5, { fit: 3, shadow: false });
+    place('nat_plant_bush', p[0] - 5, p[1] - 5, { fit: 2.5, shadow: false }); place('nat_plant_bush', p[0] + 5, p[1] + 5, { fit: 2.5, shadow: false });
+    addLabel(p[0], 6, p[1], 'Community park');
+    // COSTA (SO)
+    p = at(-1, 1); groundTile(p[0], p[1], 0xcdbf8f);
+    place('sub_building-type-d', p[0] - 4, p[1] - 3, { fit: 7, capFloors: 2, name: 'Cabins / tourism' });
+    place('sub_building-type-h', p[0] + 5, p[1] - 3, { fit: 6, capFloors: 2, name: 'Cabins / tourism' });
+    pool(p[0], p[1] + 2); palmsAround(p[0], p[1], 4);
+    surfboard(p[0] - 6, p[1] + 5); surfboard(p[0] - 5, p[1] + 5); addLabel(p[0], 8, p[1] - 3, 'Coast');
+    // BARRIO residencial tico (S)
+    p = at(0, 1); residential(p[0], p[1], 'Neighborhood'); addLabel(p[0], 6.5, p[1], 'Neighborhood');
+    // GANADERÍA Y AGRICULTURA (SE) — casa 1 planta
+    p = at(1, 1); finca(p[0], p[1], 'Farming & livestock', true);
+    for (let k = 0; k < 5; k++) place('nat_plant_flatTall', p[0] - 7 + k * 1.4, p[1] + 6, { fit: 1.6, shadow: false });  // surco/cultivo
+    addLabel(p[0], 6, p[1], 'Farming & livestock');
+
+    // === ANILLO EXTERIOR (5x5): la ciudad completa — costa al O, fincas al E, barrios en medio ===
+    const LANDMARK_TILES = new Set(['0,-2', '1,-2', '-1,-2', '0,2']);   // reservadas para servicios
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+      if (Math.abs(i) <= 1 && Math.abs(j) <= 1) continue;           // núcleo ya construido
+      if (LANDMARK_TILES.has(i + ',' + j)) continue;                // escuela/deportes/mercado/terminal
+      const q = at(i, j);
+      if (i === -N) {                                                // borde oeste = costa / hospedaje
+        groundTile(q[0], q[1], 0xcdbf8f);
+        if (rnd() < 0.75) place(pick(['sub_building-type-d', 'sub_building-type-h']), q[0] + rr(-5, 5), q[1] + rr(-5, 5), { fit: 6, capFloors: 2, name: 'Cabins / tourism' });
+        palmsAround(q[0], q[1], 4); surfboard(q[0] + rr(-6, 6), q[1] + rr(-6, 6));
+        if (rnd() < 0.5) pool(q[0] + rr(-4, 4), q[1] + rr(-4, 4));
+      } else if (i === N || rnd() < 0.4) {                          // borde este + bolsones = finca / potrero
+        finca(q[0], q[1], 'Farming & livestock', rnd() < 0.55);
+      } else {                                                       // resto = barrio residencial
+        residential(q[0], q[1], 'Neighborhood');
+        if (rnd() < 0.3) place(pick(KEYS.com), q[0] + rr(-6, 6), q[1] + rr(-6, 6), { fit: 6, capFloors: 2, name: 'Soda / shop' });
+      }
+    }
+    // etiquetas ambientales del anillo (mapean a las mismas fichas)
+    addLabel(at(-N, 0)[0], 7, at(-N, 0)[1], 'Coast');
+    addLabel(at(N, 0)[0], 6, at(N, 0)[1], 'Farming & livestock');
+
+    // vecinos conversando (solo algunos, SIEMPRE dentro de las cuadras, no en la calle)
+    chatPair(at(1, 0)[0] + 4, at(1, 0)[1] - 3, 0.3);      // parque
+    chatPair(at(0, 1)[0] - 4, at(0, 1)[1] + 3, -0.4);     // barrio
+    chatPair(at(0, -1)[0] - 8, at(0, -1)[1] + 6, 0.2);    // comercio (acera interna)
+    chatPair(5, 8, 0);                                    // plaza del CMD
+    chatPair(at(-1, 1)[0] + 3, at(-1, 1)[1] + 5, 0.5);    // costa
+
+    // ===== SERVICIOS EXTRA en cuadras del anillo (escuela, deportes, mercado, terminal de buses) =====
+    // 🏫 Escuela / Colegio (N)
+    (() => { const p = at(0, -2); groundTile(p[0], p[1], 0x9aa86a);
+      place('com_building-d', p[0] - 3, p[1] - 3, { fit: 9, capFloors: 2, name: 'School' });
+      place('com_building-a', p[0] + 6, p[1] - 2, { fit: 6, capFloors: 2, name: 'School' });
+      flag(p[0] - 3, p[1] + 3, 0x2a6fb0); cancha(p[0] + 3, p[1] + 6); treesAround(p[0] - 7, p[1] + 6, 2);
+      chatPair(p[0] - 1, p[1] + 1, 0.3); addLabel(p[0], 8, p[1] - 3, 'School'); })();
+    // 🏟️ Deportes (NE)
+    (() => { const p = at(1, -2); groundTile(p[0], p[1], 0x5f9e4c); cancha(p[0], p[1] - 2);
+      const grad = box2(p[0], 1, p[1] + 7, 13, 1.8, 0xb9c0c8, 2.4); grad.userData.name = 'Sports center'; clickable.push(grad);
+      place('sub_building-type-c', p[0] - 8, p[1] + 5, { fit: 5, capFloors: 1, name: 'Sports center' });
+      treesAround(p[0] + 8, p[1] - 6, 2); chatPair(p[0] - 3, p[1] + 4, -0.2); addLabel(p[0], 7, p[1] - 2, 'Sports'); })();
+    // 🛒 Mercado / Feria (NO)
+    (() => { const p = at(-1, -2); groundTile(p[0], p[1], 0xc7b787);
+      const stalls = [[-6, -4], [-1, -5], [4, -4], [-5, 2], [1, 2], [6, 1]];
+      stalls.forEach((s, k) => { place(k % 2 ? 'com_detail-parasol-b' : 'com_detail-parasol-a', p[0] + s[0], p[1] + s[1], { fit: 3.6, name: 'Market' });
+        const crate = box2(p[0] + s[0], 0.5, p[1] + s[1] + 1.2, 1.6, 1, pick([0xd06b4a, 0x6fa84a, 0xe0b33a]), 1.2); crate.userData.name = 'Market'; clickable.push(crate); });
+      chatPair(p[0] + 2, p[1] + 5, 0.4); chatPair(p[0] - 4, p[1] - 1, -0.3); addLabel(p[0], 6, p[1] - 5, 'Market'); })();
+    // 🚌 Terminal de buses (S)
+    (() => { const p = at(0, 2); groundTile(p[0], p[1], 0x6b7079);
+      box2(p[0], 0.12, p[1], 22, 0.18, 0x474d55, 13);
+      function mkBus(x, z, col, ry) { const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 7.6), M(col)); body.position.y = 1.7; body.castShadow = true; g.add(body);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.8, 6.4), M(0x24323f)); win.position.set(0, 2.3, 0.2); g.add(win);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.28, 0.4, 7.62), M(0xeef0f2)); stripe.position.set(0, 1.1, 0); g.add(stripe);
+        for (const dz of [-2.6, 2.6]) for (const dx of [-1.5, 1.5]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 12), M(0x141414)); w.rotation.z = Math.PI / 2; w.position.set(dx, 0.55, dz); g.add(w); }
+        g.position.set(x, 0, z); g.rotation.y = ry || 0; g.traverse((c) => { if (c.isMesh) { c.userData.name = 'Bus terminal'; clickable.push(c); } }); world.add(g); }
+      mkBus(p[0] - 5, p[1] - 1, 0x3a7d54, 0); mkBus(p[0] + 4, p[1] + 1, 0xc25a3a, Math.PI);
+      for (const dx of [-3, 3]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3, 0.3), M(0x9aa3ad)); post.position.set(p[0] + 8 + dx, 1.5, p[1] + 5); post.castShadow = true; world.add(post); }
+      box2(p[0] + 8, 3.1, p[1] + 5, 8, 0.2, 0x2f6f4f, 3);
+      chatPair(p[0] + 8, p[1] + 3, 0.2); addLabel(p[0], 6, p[1] - 2, 'Bus terminal'); })();
+
+    // === OFICINA DEL CMD (centro) + banderas CR y Guanacaste ===
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(18, 0.12, 18), M(0xd6cdaf)); plaza.position.set(0, 0.07, 0); plaza.receiveShadow = true; world.add(plaza);
+    cmdOffice(0, -1);
+    flagCR(-7, 5); flagGuana(7, 5);
+    place('sub_planter', -6, 6, { fit: 3, shadow: false }); place('sub_planter', 6, 6, { fit: 3, shadow: false });
+    const el = document.createElement('div'); el.className = 'lbl cmd'; el.textContent = '🏛️ CMD Office';
+    el.addEventListener('click', (ev) => { ev.stopPropagation(); openFromName('CMD'); });
+    const o = new CSS2DObject(el); o.position.set(0, 6.5, -1); world.add(o);
+
+    // motos parqueadas (comercio, clínica, plaza CMD, costa)
+    addMoto(at(0, -1)[0] - 2, at(0, -1)[1] + 7, 0.4); addMoto(at(0, -1)[0] + 8, at(0, -1)[1] - 6, 0.4);
+    addMoto(at(-1, -1)[0] - 7, at(-1, -1)[1] + 4, 1.2);
+    addMoto(4, 7, -0.3); addMoto(-4, 7, 0.4); addMoto(at(-1, 1)[0] + 2, at(-1, 1)[1] + 5, 1.0);
+
+    // anclas del hub del CMD (una por servicio del núcleo)
+    hubTargets = [
+      at(0, -1), at(-1, -1), at(1, -1), at(-1, 0), at(1, 0), at(-1, 1), at(0, 1), at(1, 1),
+    ];
+    // mapa categoría -> cuadra (para enfocar la cámara desde el copiloto IA)
+    catTile = {
+      cmd: [0, 0], commerce: at(0, -1), police: at(0, -1), health: at(-1, -1), redcross: at(-1, -1),
+      church: at(1, -1), water: at(-1, 0), park: at(1, 0), coast: at(-1, 1), neighborhood: at(0, 1), farming: at(1, 1),
+      school: at(0, -2), sports: at(1, -2), market: at(-1, -2), bus: at(0, 2),
+    };
+
+    // malla neón "smart city" (interconexión) — oculta por defecto
+    smartGrid = new THREE.GridHelper(span + R * 2, (2 * N + 2) * 2, 0x4dffb0, 0x1f8a5a);
+    smartGrid.material.transparent = true; smartGrid.material.opacity = 0.5; smartGrid.position.y = 0.14; smartGrid.visible = false; world.add(smartGrid);
+
+    setupCars();
+    document.getElementById('load').style.display = 'none';
+  }
+
+  // ---- tráfico SIN choques: 1 vía por carril (mismo sentido+velocidad) + ceder en cruces ----
+  const cars = [];
+  const LIM = span / 2 + R;
+  function applyPos(c) {
+    if (c.d.axis === 'x') { c.o.position.x = c.t; c.o.position.z = c.d.fixed; c.o.rotation.y = c.d.dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
+    else { c.o.position.z = c.t; c.o.position.x = c.d.fixed; c.o.rotation.y = c.d.dir > 0 ? 0 : Math.PI; }
+  }
+  function setupCars() {
+    const roads = []; for (let i = -N; i <= N + 1; i++) roads.push((i - 0.5) * P);   // centro de cada calle (escala con N)
+    const lines = [];
+    roads.forEach((p, idx) => {
+      lines.push({ axis: 'x', fixed: p, dir: idx % 2 ? 1 : -1, spd: rr(9, 13) });
+      lines.push({ axis: 'z', fixed: p, dir: idx % 2 ? -1 : 1, spd: rr(9, 13) });
+    });
+    lines.forEach((ln, i) => {
+      const moto = i % 2 === 1;
+      const o = moto ? addMoto(0, 0, 0) : place(pick(KEYS.cars), 0, 0, { fit: 4.5, shadow: true });
+      if (o) { const c = { o, d: ln, t: rr(-LIM, LIM), spd: ln.spd }; cars.push(c); applyPos(c); }
+      // 2ª moto en algunas líneas: mismo sentido y velocidad, separada media vuelta -> nunca se alcanzan
+      if (i % 3 === 0) { const o2 = addMoto(0, 0, 0); const c2 = { o: o2, d: ln, t: ((rr(-LIM, LIM)) + LIM) % (2 * LIM) - LIM, spd: ln.spd }; cars.push(c2); applyPos(c2); }
+    });
+  }
+
+  // ---- ficha de servicios: cada institución abre un panel (oración + link de consulta) ----
+  // Los enlaces apuntan a la página oficial de consulta de cada servicio en Costa Rica (placeholder
+  // del futuro módulo de consulta del gemelo). Reemplazables.
+  const INFO = {
+    cmd:   { ic:'🏛️', url:'https://egutierrezcr.github.io/nosaraconcejomunicipal/',
+      es:{ t:'Oficina del CMD', d:'Sede del Concejo Municipal de Distrito: presupuesto, acuerdos y trámites locales en un solo lugar.' },
+      en:{ t:'CMD Office', d:'Seat of the Municipal District Council: budget, agreements and local procedures in one place.' } },
+    health:{ ic:'🏥', url:'https://www.ccss.sa.cr/',
+      es:{ t:'Salud (EBAIS · CCSS)', d:'Atención primaria del distrito: citas, EDUS y servicios de la Caja.' },
+      en:{ t:'Health (EBAIS · CCSS)', d:'District primary care: appointments, EDUS and public-health services.' } },
+    police:{ ic:'🚓', url:'https://www.seguridadpublica.go.cr/',
+      es:{ t:'Seguridad (Fuerza Pública)', d:'Delegación policial y emergencias 9-1-1 del distrito.' },
+      en:{ t:'Security (Police)', d:'Police station and 9-1-1 emergencies for the district.' } },
+    redcross:{ ic:'➕', url:'https://cruzroja.or.cr/es/',
+      es:{ t:'Cruz Roja', d:'Primeros auxilios, ambulancias y atención prehospitalaria.' },
+      en:{ t:'Red Cross', d:'First aid, ambulances and pre-hospital care.' } },
+    water: { ic:'💧', url:'https://da.go.cr/asadas/',
+      es:{ t:'Acueducto (ASADA)', d:'Gestión comunitaria del agua potable: servicio, tarifas y cobertura.' },
+      en:{ t:'Water utility (ASADA)', d:'Community drinking-water management: service, fees and coverage.' } },
+    commerce:{ ic:'🏪', url:'https://www.tripadvisor.com/Attractions-g656474-Activities-c26-Nosara_Province_of_Guanacaste.html',
+      es:{ t:'Comercio y turismo', d:'Patentes, sodas, hospedaje y la base económica del distrito.' },
+      en:{ t:'Commerce & tourism', d:'Business licenses, eateries, lodging and the district economy.' } },
+    church:{ ic:'⛪', url:'https://www.iglesia.cr/parroquias',
+      es:{ t:'Iglesia', d:'Vida parroquial y patrimonio comunitario.' },
+      en:{ t:'Church', d:'Parish life and community heritage.' } },
+    coast: { ic:'🏖️', url:'https://www.booking.com/city/cr/nosara.en.html',
+      es:{ t:'Costa', d:'Zona Marítimo-Terrestre: playas, manglares y reglas de uso del litoral.' },
+      en:{ t:'Coast', d:'Maritime-Terrestrial Zone: beaches, mangroves and coastal-use rules.' } },
+    farming:{ ic:'🐄', url:'https://www.google.com/maps/place/Organico+Geovanni%27s+Nosara+Best',
+      es:{ t:'Agro y ganadería', d:'Fincas, ganado y producción rural del distrito.' },
+      en:{ t:'Farming & livestock', d:'Farms, cattle and the district rural production.' } },
+    park:  { ic:'🌳', url:'https://conocercr.org/community-center',
+      es:{ t:'Parque comunitario', d:'Espacio público para recreación, deporte y encuentro vecinal.' },
+      en:{ t:'Community park', d:'Public space for recreation, sport and neighborhood gathering.' } },
+    neighborhood:{ ic:'🏘️', url:'https://www.censonosara.com/',
+      es:{ t:'Barrio', d:'Vivienda y vida cotidiana de las comunidades del distrito.' },
+      en:{ t:'Neighborhood', d:'Housing and everyday life of the district communities.' } },
+    transport:{ ic:'🏍️', url:'',
+      es:{ t:'Movilidad', d:'Transporte y conectividad vial del distrito.' },
+      en:{ t:'Mobility', d:'Transport and road connectivity of the district.' } },
+    school:{ ic:'🏫', url:'https://www.mep.go.cr/',
+      es:{ t:'Escuela / Colegio', d:'Educación pública del distrito: matrícula, calendario y programas del MEP.' },
+      en:{ t:'School', d:'District public education: enrollment, calendar and MEP programs.' } },
+    sports:{ ic:'🏟️', url:'https://www.icoder.go.cr/',
+      es:{ t:'Deportes y recreación', d:'Cancha y espacios deportivos comunitarios (ICODER).' },
+      en:{ t:'Sports & recreation', d:'Community sports field and facilities (ICODER).' } },
+    bus:{ ic:'🚌', url:'https://www.ctp.go.cr/',
+      es:{ t:'Terminal de buses', d:'Transporte público y conectividad regional del distrito.' },
+      en:{ t:'Bus terminal', d:'Public transit and regional connectivity for the district.' } },
+    market:{ ic:'🛒', url:'https://www.cnp.go.cr/',
+      es:{ t:'Mercado / Feria', d:'Feria del agricultor y comercio local de alimentos.' },
+      en:{ t:'Market / Farmers fair', d:'Farmers market and local food trade.' } },
+  };
+  function resolveCat(name) {
+    const s = (name || '').toLowerCase();
+    if (/cmd|council|concejo/.test(s)) return 'cmd';
+    if (/clinic|clínica|ambulanc/.test(s)) return 'health';
+    if (/police|polic|patrol|patrulla/.test(s)) return 'police';
+    if (/red cross|cruz roja/.test(s)) return 'redcross';
+    if (/asada|water|agua|acueduct/.test(s)) return 'water';
+    if (/commerce|comercio|shop|soda|grocer|super|cabin|tourism|turismo/.test(s)) return 'commerce';
+    if (/church|iglesia|parish|cural/.test(s)) return 'church';
+    if (/coast|costa/.test(s)) return 'coast';
+    if (/farm|livestock|cattle|ganad|agro/.test(s)) return 'farming';
+    if (/park|parque/.test(s)) return 'park';
+    if (/neighbor|barrio/.test(s)) return 'neighborhood';
+    if (/escuela|school|colegio|educa/.test(s)) return 'school';
+    if (/deporte|sport|cancha|estadio/.test(s)) return 'sports';
+    if (/\bbus|terminal|autob|transit/.test(s)) return 'bus';
+    if (/mercad|market|feria/.test(s)) return 'market';
+    if (/motor|moto/.test(s)) return 'transport';
+    return null;
+  }
+  const infoBox = document.getElementById('info');
+  let infoKey = null;
+  function renderInfo(key) {
+    const it = INFO[key]; if (!it) return;
+    const L = (window.DemoLang && window.DemoLang.get && window.DemoLang.get()) || 'en';
+    const txt = it[L] || it.en;
+    document.getElementById('info-ic').textContent = it.ic;
+    document.getElementById('info-t').textContent = txt.t;
+    document.getElementById('info-d').textContent = txt.d;
+    const go = document.getElementById('info-go');
+    if (it.url) { go.href = it.url; go.textContent = (L === 'es' ? 'Consultar →' : 'Open →'); go.classList.remove('hide'); }
+    else { go.classList.add('hide'); }
+  }
+  function openKey(key) {
+    if (!INFO[key]) { infoBox.classList.remove('show'); return; }
+    infoKey = key; renderInfo(key); infoBox.classList.add('show');
+  }
+  function openFromName(name) { openKey(resolveCat(name)); }
+  document.getElementById('info-x').onclick = () => { infoBox.classList.remove('show'); infoKey = null; hideHub(); };
+  window.addEventListener('demolang', () => { if (infoKey) renderInfo(infoKey); });
+
+  // ---- "CMD como hub": líneas del Concejo hacia cada servicio del núcleo ----
+  let hubTargets = [], hubGroup = null, hubPulses = [], catTile = {};
+  function buildHub() {
+    hubGroup = new THREE.Group(); world.add(hubGroup);
+    const cmd = new THREE.Vector3(0, 5, -1);
+    hubTargets.forEach((q) => {
+      const end = new THREE.Vector3(q[0], 4, q[1]);
+      const mid = cmd.clone().add(end).multiplyScalar(0.5); mid.y += cmd.distanceTo(end) * 0.22 + 7;
+      const curve = new THREE.CatmullRomCurve3([cmd, mid, end]);
+      hubGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 36, 0.45, 6, false),
+        new THREE.MeshBasicMaterial({ color: 0x2fe08c, transparent: true, opacity: 0.85 })));
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), new THREE.MeshBasicMaterial({ color: 0xeafff3 }));
+      hubGroup.add(s); hubPulses.push({ s, curve, t: rnd() });
+    });
+  }
+  function showHub() { if (!hubGroup) buildHub(); hubGroup.visible = true; }
+  function hideHub() { if (hubGroup) hubGroup.visible = false; }
+
+  // ---- interacción (clic en modelo 3D) ----
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  renderer.domElement.addEventListener('click', (e) => {
+    ndc.x = (e.clientX / innerWidth) * 2 - 1; ndc.y = -(e.clientY / innerHeight) * 2 + 1;
+    ray.setFromCamera(ndc, camera);
+    let obj = ray.intersectObjects(clickable, false)[0]?.object;
+    while (obj && !obj.userData.name) obj = obj.parent;
+    if (obj && obj.userData.name) openFromName(obj.userData.name);
+  });
+
+  // ---- UI ----
+  let nightOn = false;
+  document.getElementById('b-rot').onclick = (e) => { controls.autoRotate = !controls.autoRotate; e.target.classList.toggle('on', controls.autoRotate); };
+  let carsOn = true;
+  document.getElementById('b-cars').onclick = (e) => { carsOn = !carsOn; e.target.classList.toggle('on', carsOn); cars.forEach((c) => c.o.visible = carsOn); };
+  document.getElementById('b-reset').onclick = () => { camera.position.copy(HOME); controls.target.set(0, 4, 0); };
+  document.getElementById('b-night').onclick = (e) => {
+    nightOn = !nightOn; e.target.classList.toggle('on', nightOn);
+    const sky = nightOn ? SKY_NIGHT : SKY_DAY; scene.background.copy(sky); scene.fog.color.copy(sky);
+    hemi.intensity = nightOn ? 0.3 : 0.9; sun.intensity = nightOn ? 0.22 : 1.25; amb.intensity = nightOn ? 0.08 : 0.2;
+    hemi.color.set(nightOn ? 0x33507a : 0xcfe6ff);
+  };
+
+  // ---- TOUR autoplay: la cámara recorre las instituciones abriendo cada ficha ----
+  let tourOn = false, tourIdx = 0, tourT = 0, TOUR = [];
+  const DWELL = 4.0, camGoal = new THREE.Vector3(), tgtGoal = new THREE.Vector3(), curTgt = new THREE.Vector3(0, 4, 0);
+  function setTourStop(i) {
+    tourIdx = (i + TOUR.length) % TOUR.length; tourT = 0; const s = TOUR[tourIdx];
+    tgtGoal.set(s.t[0], 4, s.t[1]); camGoal.set(s.t[0] + P * 0.7, P * 0.85, s.t[1] + P * 0.95);
+    openFromName(s.n);
+  }
+  function startTour() {
+    if (!TOUR.length) TOUR = [
+      { t: [0, 0], n: 'CMD' }, { t: at(0, -1), n: 'Commerce' }, { t: at(-1, -1), n: 'Clinic' },
+      { t: at(1, -1), n: 'Church' }, { t: at(-1, 0), n: 'ASADA' }, { t: at(1, 0), n: 'Community park' },
+      { t: at(-1, 1), n: 'Coast' }, { t: at(0, 1), n: 'Neighborhood' }, { t: at(1, 1), n: 'Farming' },
+    ];
+    tourOn = true; controls.autoRotate = false; controls.enabled = false;
+    document.getElementById('b-tour').classList.add('on'); curTgt.copy(controls.target); setTourStop(0);
+  }
+  function stopTour() {
+    tourOn = false; controls.enabled = true; document.getElementById('b-tour').classList.remove('on');
+    infoBox.classList.remove('show'); hideHub();
+  }
+  document.getElementById('b-tour').onclick = () => { tourOn ? stopTour() : startTour(); };
+  addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); tourOn ? stopTour() : startTour(); } });
+  renderer.domElement.addEventListener('pointerdown', () => { if (tourOn) stopTour(); if (flying) { flying = false; controls.enabled = true; } });
+
+  // ---- modo "Smart City": red de datos + radiografía + lluvia binaria ----
+  let smartGrid = null, smartOn = false, smartNet = null, smartNetPulses = [], scanRing = null, scanT = 0;
+  const mcv = document.getElementById('matrix'), mctx = mcv.getContext('2d'), MFONT = 14;
+  let mCols = [];
+  function matrixResize() { mcv.width = innerWidth; mcv.height = innerHeight; const n = Math.ceil(innerWidth / MFONT); mCols = []; for (let i = 0; i < n; i++) mCols.push(Math.random() * -60); }
+  function matrixDraw() {
+    mctx.clearRect(0, 0, mcv.width, mcv.height);
+    mctx.font = MFONT + 'px monospace'; mctx.textBaseline = 'top';
+    for (let i = 0; i < mCols.length; i++) {
+      const x = i * MFONT, head = mCols[i] * MFONT;
+      for (let k = 0; k < 7; k++) { const yy = head - k * MFONT; if (yy < -MFONT || yy > mcv.height) continue;
+        mctx.fillStyle = k === 0 ? 'rgba(190,255,210,0.95)' : 'rgba(60,225,135,' + (0.55 - k * 0.07) + ')';
+        mctx.fillText(Math.random() < 0.5 ? '0' : '1', x, yy); }
+      mCols[i] += 0.45 + Math.random() * 0.55;
+      if (head > mcv.height + 80) mCols[i] = Math.random() * -30;
+    }
+  }
+  // red de datos 3D: nodos sobre toda la trama + aristas (web) + pulsos + haces + escaneo
+  function buildSmartNet() {
+    smartNet = new THREE.Group(); world.add(smartNet);
+    const nodes = [];
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+      const q = at(i, j), core = (Math.abs(i) <= 1 && Math.abs(j) <= 1), cnt = core ? 4 : 3;
+      for (let k = 0; k < cnt; k++) nodes.push(new THREE.Vector3(q[0] + rr(-8, 8), rr(3, 8), q[1] + rr(-8, 8)));
+    }
+    nodes.push(new THREE.Vector3(0, 8.5, -1)); // CMD como nodo central
+    smartNet._nodes = nodes;
+    const np = []; nodes.forEach((n) => np.push(n.x, n.y, n.z));
+    const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(np, 3));
+    smartNet.add(new THREE.Points(ng, new THREE.PointsMaterial({ color: 0x7dffd6, size: 1.15, sizeAttenuation: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const ep = [], seen = new Set();
+    nodes.forEach((a, idx) => { const d = nodes.map((b, j) => ({ j, d: a.distanceTo(b) })).filter((o) => o.j !== idx).sort((x, y) => x.d - y.d);
+      for (let k = 0; k < 4; k++) { const j = d[k].j; if (d[k].d > P * 2.0) continue; const key = idx < j ? idx + '_' + j : j + '_' + idx; if (seen.has(key)) continue; seen.add(key);
+        const b = nodes[j]; ep.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        if (rnd() < 0.32) smartNetPulses.push({ a: a.clone(), b: b.clone(), t: rnd(), v: 0.3 + rnd() * 0.5 }); } });
+    const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(ep, 3));
+    smartNet.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x2fe08c, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false })));
+    smartNetPulses.forEach((p) => { p.s = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ color: 0xeafff3, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); smartNet.add(p.s); });
+    nodes.forEach((n, i) => { if (i % 4 !== 0) return; const h = rr(6, 14);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, h, 5), new THREE.MeshBasicMaterial({ color: 0x39d9ff, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false }));
+      beam.position.set(n.x, n.y + h / 2, n.z); smartNet.add(beam); });
+    // --- NODOS TEMPORALES: cada vehículo/moto se vuelve un nodo móvil conectado a la red ---
+    if (cars && cars.length) {
+      const vpos = new Float32Array(cars.length * 3);
+      const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.BufferAttribute(vpos, 3));
+      const vpts = new THREE.Points(vg, new THREE.PointsMaterial({ color: 0xffe066, size: 1.7, sizeAttenuation: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+      smartNet.add(vpts);
+      const vepos = new Float32Array(cars.length * 2 * 3);   // cada vehículo -> su nodo más cercano
+      const veg = new THREE.BufferGeometry(); veg.setAttribute('position', new THREE.BufferAttribute(vepos, 3));
+      const vedges = new THREE.LineSegments(veg, new THREE.LineBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false }));
+      smartNet.add(vedges);
+      smartNet._veh = { vg, vpos, veg, vepos, vpts, vedges };
+    }
+  }
+  function setSmart(on) {
+    smartOn = on; document.getElementById('b-smart').classList.toggle('on', smartOn); mcv.classList.remove('on');
+    if (smartOn) { scene.background.copy(SKY_NIGHT); scene.fog.color.copy(SKY_NIGHT); hemi.intensity = 0.34; sun.intensity = 0.42; amb.intensity = 0.1;
+      if (smartGrid) { smartGrid.visible = true; smartGrid.material.opacity = 0.62; }
+      if (!smartNet) buildSmartNet(); smartNet.visible = true; }
+    else { const sky = nightOn ? SKY_NIGHT : SKY_DAY; scene.background.copy(sky); scene.fog.color.copy(sky); hemi.intensity = nightOn ? 0.3 : 0.9; sun.intensity = nightOn ? 0.22 : 1.25; amb.intensity = nightOn ? 0.08 : 0.2;
+      if (smartGrid) smartGrid.visible = false; if (smartNet) smartNet.visible = false; }
+  }
+  document.getElementById('b-smart').onclick = () => setSmart(!smartOn);
+
+  // ---- enfoque/vuelo de cámara a una cuadra (usado por el copiloto IA) ----
+  let flying = false; const flyCam = new THREE.Vector3(), flyTgt = new THREE.Vector3(), flyCur = new THREE.Vector3(0, 4, 0);
+  function focusXZ(x, z) { flyTgt.set(x, 4, z); flyCam.set(x + P * 0.7, P * 0.85, z + P * 0.95); flyCur.copy(controls.target); flying = true; controls.enabled = false; if (tourOn) stopTour(); }
+  function focusCat(cat) { const t = catTile[cat] || catTile.cmd || [0, 0]; focusXZ(t[0], t[1]); openKey(cat); }
+
+  // ---- API pública del gemelo (para módulos enchufables: copiloto, datos vivos) ----
+  window.NT = {
+    ready: true,
+    cats: ['cmd', 'health', 'police', 'water', 'commerce', 'church', 'park', 'coast', 'farming', 'neighborhood', 'school', 'sports', 'bus', 'market'],
+    open: (name) => { try { openFromName(name); } catch (e) {} },
+    focus: (cat) => { try { focusCat(cat); } catch (e) {} },
+    hub: () => { try { focusCat('cmd'); } catch (e) {} },
+    smart: (on) => { try { setSmart(on !== false); } catch (e) {} },
+    tour: () => { try { startTour(); } catch (e) {} },
+    stop: () => { try { stopTour(); } catch (e) {} },
+    night: (on) => { try { if (nightOn !== !!on) document.getElementById('b-night').click(); } catch (e) {} },
+    reset: () => { try { flying = false; controls.enabled = true; camera.position.copy(HOME); controls.target.set(0, 4, 0); infoBox.classList.remove('show'); hideHub(); } catch (e) {} },
+  };
+
+  // ---- sensores IoT (panel izquierdo, en tiempo real — sin tapar etiquetas) ----
+  let sensorsOn = false, lastSensorT = 0;
+  const SENSORS = [{ id: 'se-water', type: 'water' }, { id: 'se-energy', type: 'energy' }, { id: 'se-traffic', type: 'traffic' }, { id: 'se-occ', type: 'occ' }, { id: 'se-soil', type: 'soil' }];
+  function sensorVal(type, t) {
+    if (type === 'water') return Math.round(70 + 15 * Math.sin(t / 9)) + '%';
+    if (type === 'energy') return Math.round(120 + 40 * Math.sin(t / 7)) + ' kW';
+    if (type === 'occ') return Math.round(45 + 30 * Math.abs(Math.sin(t / 8))) + '%';
+    if (type === 'soil') return Math.round(30 + 15 * Math.sin(t / 11)) + '%';
+    if (type === 'traffic') { const es = (window.DemoLang && DemoLang.get && DemoLang.get() === 'es'); return (es ? ['bajo', 'medio', 'alto'] : ['low', 'mid', 'busy'])[Math.floor((Math.sin(t / 6) + 1) / 2 * 2.99)]; }
+    return '—';
+  }
+  function updateSensors(t) { SENSORS.forEach((s) => { const el = document.getElementById(s.id); if (el) el.textContent = sensorVal(s.type, t); }); }
+  document.getElementById('b-sensors').onclick = (e) => { sensorsOn = !sensorsOn; e.currentTarget.classList.toggle('on', sensorsOn);
+    document.getElementById('sensors').classList.toggle('show', sensorsOn); if (sensorsOn) updateSensors(clock.elapsedTime); };
+  document.getElementById('se-x').onclick = () => { sensorsOn = false; document.getElementById('sensors').classList.remove('show'); document.getElementById('b-sensors').classList.remove('on'); };
+
+  // ---- simulador "What-if": crecimiento / corredor vial / demanda de agua ----
+  let futureHomes = null;
+  function buildWhatif() {
+    futureHomes = new THREE.Group(); world.add(futureHomes);
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+      if (Math.abs(i) <= 1 && Math.abs(j) <= 1) continue; const q = at(i, j);
+      for (let k = 0; k < 3; k++) { const h = rr(3, 5);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(rr(2.5, 4), h, rr(2.5, 4)),
+          new THREE.MeshStandardMaterial({ color: 0x37e08c, transparent: true, opacity: 0.45, emissive: 0x103, emissiveIntensity: 0.25 }));
+        m.position.set(q[0] + rr(-8, 8), h / 2, q[1] + rr(-8, 8)); m.visible = false; futureHomes.add(m); }
+    }
+  }
+  function applyWhatif() {
+    const grow = +document.getElementById('wi-grow').value, water = +document.getElementById('wi-water').value;
+    document.getElementById('wi-g').textContent = grow + '%'; document.getElementById('wi-w').textContent = water + '%';
+    if (!futureHomes) return;
+    const homes = futureHomes.children, nShow = Math.round(homes.length * grow / 100);
+    homes.forEach((m, i) => { m.visible = i < nShow; });
+    if (tankMesh) { const stress = Math.max(0, (water - 100) / 60); tankMesh.material.color.setRGB(0.31 + 0.5 * stress, 0.58 - 0.3 * stress, 0.77 - 0.55 * stress); tankMesh.scale.y = Math.max(0.3, Math.min(1, 1.3 - water / 130)); }
+    const pop = Math.round(nShow * 3.2), cov = Math.max(0, Math.min(100, Math.round(160 - water)));
+    const es = (window.DemoLang && DemoLang.get && DemoLang.get() === 'es');
+    document.getElementById('wi-out').textContent = es
+      ? ('+' + nShow + ' viviendas (~' + pop + ' personas) · cobertura de agua ' + cov + '%')
+      : ('+' + nShow + ' homes (~' + pop + ' people) · water coverage ' + cov + '%');
+  }
+  ['wi-grow', 'wi-water'].forEach((id) => document.getElementById(id).addEventListener('input', applyWhatif));
+  document.getElementById('b-whatif').onclick = (e) => { const on = document.getElementById('whatif').classList.toggle('show'); e.currentTarget.classList.toggle('on', on); if (on) { if (!futureHomes) buildWhatif(); applyWhatif(); } };
+  document.getElementById('wi-x').onclick = () => { document.getElementById('whatif').classList.remove('show'); document.getElementById('b-whatif').classList.remove('on'); };
+  window.addEventListener('demolang', () => { if (document.getElementById('whatif').classList.contains('show')) applyWhatif(); });
+
+  // ---- loop ----
+  const clock = new THREE.Clock();
+  const MINGAP = 5.0;   // distancia mínima entre vehículos
+  function tick() {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (carsOn && cars.length) {
+      for (let i = 0; i < cars.length; i++) {
+        const c = cars[i], pi = c.o.position;
+        let blocked = false;
+        // PRIORIDAD: el eje Z siempre avanza; solo el eje X cede a un Z que cruza adelante (sin deadlock)
+        if (c.d.axis === 'x') {
+          const dx = c.d.dir;
+          for (let j = 0; j < cars.length; j++) {
+            const cj = cars[j]; if (cj === c || cj.d.axis !== 'z') continue;
+            const ax = cj.o.position.x - pi.x, az = cj.o.position.z - pi.z;
+            if (ax * dx > 0 && (ax * ax + az * az) < MINGAP * MINGAP) { blocked = true; break; }
+          }
+        }
+        if (!blocked) { c.t += c.spd * c.d.dir * dt; if (c.t > LIM) c.t = -LIM; if (c.t < -LIM) c.t = LIM; applyPos(c); }
+      }
+    }
+    if (hubGroup && hubGroup.visible) {
+      for (const p of hubPulses) { p.t += dt * 0.4; if (p.t > 1) p.t -= 1; p.s.position.copy(p.curve.getPointAt(p.t)); }
+    }
+    if (tourOn) {
+      tourT += dt;
+      camera.position.lerp(camGoal, 0.045); curTgt.lerp(tgtGoal, 0.06); camera.lookAt(curTgt);
+      if (tourT > DWELL) setTourStop(tourIdx + 1);
+    } else if (flying) {
+      flyCur.lerp(flyTgt, 0.07); camera.position.lerp(flyCam, 0.06); camera.lookAt(flyCur); controls.target.copy(flyCur);
+      if (camera.position.distanceTo(flyCam) < 1.5) { flying = false; controls.enabled = true; }
+    } else { controls.update(); }
+    if (smartOn && smartNet) {
+      for (const p of smartNetPulses) { p.t += p.v * dt; if (p.t > 1) p.t -= 1; if (p.s) p.s.position.lerpVectors(p.a, p.b, p.t); }
+      const veh = smartNet._veh, nodes = smartNet._nodes;
+      if (veh && cars.length) {
+        veh.vpts.visible = veh.vedges.visible = carsOn;
+        if (carsOn) for (let i = 0; i < cars.length; i++) {
+          const o = cars[i].o, x = o.position.x, y = o.position.y + 2, z = o.position.z;
+          veh.vpos[i*3] = x; veh.vpos[i*3+1] = y; veh.vpos[i*3+2] = z;
+          let bj = 0, bd = 1e9; for (let j = 0; j < nodes.length; j++) { const n = nodes[j], dx = n.x - x, dz = n.z - z, dd = dx*dx + dz*dz; if (dd < bd) { bd = dd; bj = j; } }
+          const n = nodes[bj]; veh.vepos[i*6] = x; veh.vepos[i*6+1] = y; veh.vepos[i*6+2] = z; veh.vepos[i*6+3] = n.x; veh.vepos[i*6+4] = n.y; veh.vepos[i*6+5] = n.z;
+        }
+        veh.vg.attributes.position.needsUpdate = true; veh.veg.attributes.position.needsUpdate = true;
+      }
+    }
+    if (sensorsOn && clock.elapsedTime - lastSensorT > 0.4) { lastSensorT = clock.elapsedTime; updateSensors(clock.elapsedTime); }
+    renderer.render(scene, camera); labelRenderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight); if (smartOn) matrixResize(); });
+  renderer.setSize(innerWidth, innerHeight);
+
+  // ---- arranque: precarga + build ----
+  (async () => {
+    let done = 0;
+    await Promise.all(ALL.map((k) => loadOne(k).then(() => { done++; document.getElementById('loadbar').style.width = (100 * done / ALL.length) + '%'; })));
+    // techos: textura base + variantes de color (clonar conserva flipY/UV/colorSpace)
+    let baseTex = null;
+    if (MODELS['sub_building-type-a']) MODELS['sub_building-type-a'].o.traverse((c) => { if (c.isMesh && c.material && c.material.map && !baseTex) baseTex = c.material.map; });
+    if (baseTex) {
+      ROOF_TEX.push(baseTex);
+      const imgs = await Promise.all(['colormap_terra', 'colormap_blue', 'colormap_teja', 'colormap_zinc'].map((v) => loadImg(`assets/sub/Textures/${v}.png`)));
+      for (const img of imgs) { if (!img) continue; const t = baseTex.clone(); t.image = img; t.needsUpdate = true; ROOF_TEX.push(t); }
+    }
+    build(); tick();
+    try { window.dispatchEvent(new Event('nt-ready')); } catch (e) {}
+  })();
+  </script>
+  <script src="../assets/demo.js"></script>
+  <script>DemoUI.bar({ brandEn:"Nosara District · Digital Twin", brandEs:"Distrito de Nosara · Digital Twin", subEn:"NosaraTown · 25-block model", subEs:"NosaraTown · maqueta de 25 cuadras", foot:false });</script>
+
+  <!-- ============ CAPA REMOVIBLE: Copiloto IA "Ask the Twin" ============ -->
+  <script>
+  (function () {
+    function init() {
+      if (!window.NT || document.getElementById('ask-fab')) return;
+      var css = document.createElement('style'); css.textContent =
+        '#ask-fab{position:fixed;right:14px;top:100px;z-index:32;cursor:pointer;'+
+        'background:linear-gradient(135deg,#2f6f4f,#1f5e7a);color:#fff;border:1px solid rgba(255,255,255,.25);'+
+        'border-radius:22px;padding:9px 16px;font:700 12.5px Inter,system-ui;box-shadow:0 8px 22px rgba(0,0,0,.4)}'+
+        '#ask-panel{position:fixed;right:14px;top:100px;z-index:33;width:min(330px,calc(100vw - 28px));'+
+        'background:rgba(10,18,28,.95);backdrop-filter:blur(8px);border:1px solid rgba(143,200,255,.3);border-radius:14px;'+
+        'padding:12px 13px;color:#e7f1ea;display:none;box-shadow:0 16px 40px rgba(0,0,0,.55)}'+
+        '#ask-panel.show{display:block}'+
+        '#ask-panel h4{margin:0 0 8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8fb0cd}'+
+        '#ask-panel .x{position:absolute;top:9px;right:12px;cursor:pointer;color:#9fb3c4}'+
+        '#ask-log{max-height:180px;overflow:auto;font-size:12.5px;line-height:1.5;margin-bottom:9px}'+
+        '#ask-log .q{color:#8fd3ff;margin:7px 0 2px}#ask-log .a{color:#dfeee6}'+
+        '#ask-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}'+
+        '#ask-chips button{background:rgba(143,200,255,.12);color:#bfe0ff;border:1px solid rgba(143,200,255,.25);'+
+        'border-radius:14px;padding:4px 9px;font:600 11px system-ui;cursor:pointer}'+
+        '#ask-row{display:flex;gap:7px}#ask-in{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);'+
+        'border-radius:9px;padding:8px 10px;color:#fff;font:500 12.5px system-ui;outline:none}'+
+        '#ask-go{background:#2f6f4f;color:#fff;border:none;border-radius:9px;padding:0 13px;font:700 13px system-ui;cursor:pointer}';
+      document.head.appendChild(css);
+
+      var fab = document.createElement('button'); fab.id = 'ask-fab';
+      fab.setAttribute('data-en', '🤖 Ask the twin'); fab.setAttribute('data-es', '🤖 Pregúntale al gemelo');
+      fab.textContent = '🤖 Ask the twin'; document.body.appendChild(fab);
+
+      var panel = document.createElement('div'); panel.id = 'ask-panel';
+      panel.innerHTML = '<span class="x" id="ask-x">✕</span>'+
+        '<h4 data-en="AI copilot" data-es="Copiloto IA">AI copilot</h4>'+
+        '<div id="ask-log"></div><div id="ask-chips"></div>'+
+        '<div id="ask-row"><input id="ask-in" autocomplete="off" data-en-ph="Ask about the district…" data-es-ph="Preguntá sobre el distrito…"><button id="ask-go">➤</button></div>';
+      document.body.appendChild(panel);
+
+      var L = function () { return (window.DemoLang && DemoLang.get && DemoLang.get()) || 'en'; };
+      var SUG = { en: ['Where is health care?', 'Who coordinates services?', 'Show the water utility', 'Run a tour', 'Smart-city view'],
+                  es: ['¿Dónde está la salud?', '¿Quién coordina los servicios?', 'Mostrá el acueducto', 'Hacé un recorrido', 'Vista inteligente'] };
+      var INTENTS = [
+        { re: /salud|clinic|hospital|ebais|m[eé]dic|health|doctor/, act: function () { NT.focus('health'); }, en: 'Health runs through the EBAIS / CCSS clinic and the Red Cross at the core. Focused there.', es: 'La salud se da en el EBAIS / CCSS y la Cruz Roja del núcleo. Enfoqué ahí.' },
+        { re: /segurid|polic|police|911|crim/, act: function () { NT.focus('police'); }, en: 'Public safety: the police station with 9-1-1 response. Focused.', es: 'Seguridad: la Fuerza Pública con respuesta 9-1-1. Enfocada.' },
+        { re: /agua|water|asada|acueduc/, act: function () { NT.focus('water'); }, en: 'Drinking water is run by the community ASADA. Focused.', es: 'El agua potable la gestiona la ASADA comunitaria. Enfocada.' },
+        { re: /iglesia|church|parish/, act: function () { NT.focus('church'); }, en: 'The church and parish life. Focused.', es: 'La iglesia y la vida parroquial. Enfocada.' },
+        { re: /parque|park|recrea/, act: function () { NT.focus('park'); }, en: 'The community park for recreation. Focused.', es: 'El parque comunitario para recreación. Enfocado.' },
+        { re: /costa|coast|playa|beach|turism|tourism/, act: function () { NT.focus('coast'); }, en: 'The coast: beaches and tourism (Maritime-Terrestrial Zone). Focused.', es: 'La costa: playas y turismo (Zona Marítimo-Terrestre). Enfocada.' },
+        { re: /finca|agro|ganad|farm|livestock|cattle/, act: function () { NT.focus('farming'); }, en: 'Farming & livestock dominate the rural ring. Focused.', es: 'Agro y ganadería dominan el anillo rural. Enfocado.' },
+        { re: /comercio|commerce|negocio|business|soda|tienda/, act: function () { NT.focus('commerce'); }, en: 'Commerce & tourism: the local economic base. Focused.', es: 'Comercio y turismo: la base económica local. Enfocado.' },
+        { re: /barrio|neighbor|vivienda|housing/, act: function () { NT.focus('neighborhood'); }, en: 'Residential neighborhoods around the core. Focused.', es: 'Barrios residenciales alrededor del núcleo. Enfocados.' },
+        { re: /cmd|concejo|council|coordin|hub|gobern|govern/, act: function () { NT.hub(); }, en: 'The Municipal District Council (CMD) is the coordinating hub — linking health, water, safety, commerce and more. Showing the links.', es: 'El Concejo Municipal de Distrito (CMD) es el hub que coordina salud, agua, seguridad, comercio y más. Te muestro las conexiones.' },
+        { re: /tour|recorrido|gu[ií]a|show me|ens[eé]|mostrame todo/, act: function () { NT.tour(); }, en: 'Starting a guided tour. Sit back.', es: 'Inicio un recorrido guiado. Relajate.' },
+        { re: /smart|intelig|matrix|datos|data|sensor/, act: function () { NT.smart(true); }, en: 'Smart-city view on: a live data layer over the physical district.', es: 'Vista ciudad inteligente: una capa de datos viva sobre el distrito físico.' },
+        { re: /reset|home|inicio|centrar|center/, act: function () { NT.reset(); }, en: 'Recentered on the district.', es: 'Recentrado en el distrito.' },
+        { re: /escuela|school|colegio|educa/, act: function () { NT.focus('school'); }, en: 'The school / college (MEP) is in the district. Focused there.', es: 'La escuela / colegio (MEP) está en el distrito. Enfocada.' },
+        { re: /deporte|sport|cancha|estadio/, act: function () { NT.focus('sports'); }, en: 'Community sports & recreation field. Focused.', es: 'Cancha y espacios deportivos comunitarios. Enfocada.' },
+        { re: /\bbus|terminal|autob|transporte p/, act: function () { NT.focus('bus'); }, en: 'The bus terminal connects the district to the region. Focused.', es: 'La terminal de buses conecta el distrito con la región. Enfocada.' },
+        { re: /mercad|market|feria/, act: function () { NT.focus('market'); }, en: 'The farmers market / local food trade. Focused.', es: 'El mercado / feria del agricultor. Enfocado.' }
+      ];
+      var FALLBACK = { en: 'I can show health, safety, water, commerce, church, park, coast, farming, the CMD hub, a tour or the smart-city view. Try a chip below.', es: 'Puedo mostrar salud, seguridad, agua, comercio, iglesia, parque, costa, agro, el hub del CMD, un recorrido o la vista inteligente. Probá un chip.' };
+
+      var log = panel.querySelector('#ask-log');
+      function add(cls, txt) { var d = document.createElement('div'); d.className = cls; d.textContent = txt; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+      function answer(q) {
+        add('q', (L() === 'es' ? 'Vos: ' : 'You: ') + q);
+        var s = q.toLowerCase(), hit = null;
+        for (var i = 0; i < INTENTS.length; i++) { if (INTENTS[i].re.test(s)) { hit = INTENTS[i]; break; } }
+        var rep = hit ? hit[L()] : FALLBACK[L()];
+        var dots = document.createElement('div'); dots.className = 'a'; dots.textContent = '…'; log.appendChild(dots); log.scrollTop = log.scrollHeight;
+        setTimeout(function () { dots.remove(); add('a', rep); if (hit && hit.act) { try { hit.act(); } catch (e) {} } }, 480);
+      }
+      function chips() { var c = panel.querySelector('#ask-chips'); c.innerHTML = ''; (SUG[L()] || SUG.en).forEach(function (t) { var b = document.createElement('button'); b.textContent = t; b.onclick = function () { answer(t); }; c.appendChild(b); }); }
+      function ph() { var i = panel.querySelector('#ask-in'); i.placeholder = i.getAttribute('data-' + L() + '-ph') || ''; }
+      fab.onclick = function () { panel.classList.add('show'); fab.style.display = 'none'; chips(); ph(); if (!log.children.length) add('a', L() === 'es' ? '¡Hola! Preguntame sobre el distrito.' : 'Hi! Ask me about the district.'); panel.querySelector('#ask-in').focus(); };
+      panel.querySelector('#ask-x').onclick = function () { panel.classList.remove('show'); fab.style.display = 'block'; };
+      panel.querySelector('#ask-go').onclick = function () { var i = panel.querySelector('#ask-in'); var v = i.value.trim(); if (v) { answer(v); i.value = ''; } };
+      panel.querySelector('#ask-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') panel.querySelector('#ask-go').click(); });
+      window.addEventListener('demolang', function () { chips(); ph(); if (window.DemoUI && DemoUI.apply) DemoUI.apply(); });
+      if (window.DemoUI && DemoUI.apply) DemoUI.apply();
+    }
+    if (window.NT && window.NT.ready) init(); else window.addEventListener('nt-ready', init);
+  })();
+  </script>
+
+  <!-- ============ CAPA REMOVIBLE: Datos vivos (tiempo real) ============ -->
+  <script>
+  (function () {
+    function init() {
+      if (document.getElementById('live')) return;
+      var css = document.createElement('style'); css.textContent =
+        '#live{position:fixed;top:58px;right:14px;z-index:28;width:188px;background:rgba(10,18,28,.88);'+
+        'backdrop-filter:blur(7px);border:1px solid rgba(120,200,180,.3);border-radius:12px;padding:11px 12px;'+
+        'color:#e7f1ea;font:500 11.5px Inter,system-ui;display:none}'+
+        '#live.show{display:block}'+
+        '#live h4{margin:0 0 7px;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#7fd8b0;display:flex;align-items:center;gap:6px}'+
+        '#live .dot{width:7px;height:7px;border-radius:50%;background:#37e08c;box-shadow:0 0 7px #37e08c;animation:lblink 1.4s infinite}'+
+        '@keyframes lblink{50%{opacity:.35}}'+
+        '#live .row{display:flex;justify-content:space-between;padding:2.5px 0;border-bottom:1px solid rgba(255,255,255,.06)}'+
+        '#live .row b{color:#fff;font-weight:700}#live .src{margin-top:7px;font-size:9px;color:#8aa0b4;line-height:1.4}'+
+        '#live-btn{position:fixed;top:58px;right:14px;z-index:29;cursor:pointer;height:34px;padding:0 11px;border-radius:10px;'+
+        'border:1px solid rgba(120,200,180,.35);background:rgba(10,18,28,.82);color:#9fe6c6;font:700 12px Inter,system-ui}';
+      document.head.appendChild(css);
+
+      var btn = document.createElement('button'); btn.id = 'live-btn'; btn.textContent = '📡 Live'; document.body.appendChild(btn);
+      var box = document.createElement('div'); box.id = 'live';
+      box.innerHTML = '<h4><span class="dot"></span><span data-en="Live · Nosara" data-es="En vivo · Nosara">Live · Nosara</span><span style="margin-left:auto;cursor:pointer" id="live-x">✕</span></h4>'+
+        '<div class="row"><span data-en="Local time" data-es="Hora local">Local time</span><b id="lv-clock">—</b></div>'+
+        '<div class="row"><span data-en="Weather" data-es="Clima">Weather</span><b id="lv-wx">—</b></div>'+
+        '<div class="row"><span data-en="Wind" data-es="Viento">Wind</span><b id="lv-wind">—</b></div>'+
+        '<div class="row"><span data-en="Water tank" data-es="Tanque agua">Water tank</span><b id="lv-tank">—</b></div>'+
+        '<div class="row"><span data-en="Traffic" data-es="Tráfico">Traffic</span><b id="lv-traffic">—</b></div>'+
+        '<div class="src" data-en="weather: Open-Meteo (live) · sensors: simulated" data-es="clima: Open-Meteo (vivo) · sensores: simulados">weather: Open-Meteo (live) · sensors: simulated</div>';
+      document.body.appendChild(box);
+
+      btn.onclick = function () { box.classList.add('show'); btn.style.display = 'none'; if (window.DemoUI && DemoUI.apply) DemoUI.apply(); };
+      box.querySelector('#live-x').onclick = function () { box.classList.remove('show'); btn.style.display = 'block'; };
+
+      function clock() { try { var n = new Date(); var u = n.getTime() + n.getTimezoneOffset() * 60000; var cr = new Date(u - 6 * 3600000);
+        document.getElementById('lv-clock').textContent = ('0' + cr.getHours()).slice(-2) + ':' + ('0' + cr.getMinutes()).slice(-2) + ':' + ('0' + cr.getSeconds()).slice(-2); } catch (e) {} }
+      setInterval(clock, 1000); clock();
+
+      function sensors() { try { var t = (window.performance ? performance.now() : 0) / 1000;
+        document.getElementById('lv-tank').textContent = Math.round(72 + 12 * Math.sin(t / 30)) + '%';
+        var en = ['low', 'moderate', 'busy'], es = ['bajo', 'moderado', 'alto'], k = Math.floor((Math.sin(t / 18) + 1) / 2 * 2.99);
+        var isEs = (window.DemoLang && DemoLang.get && DemoLang.get() === 'es');
+        document.getElementById('lv-traffic').textContent = (isEs ? es : en)[k]; } catch (e) {} }
+      setInterval(sensors, 1500); sensors();
+
+      function weather() { try {
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=9.98&longitude=-85.65&current=temperature_2m,wind_speed_10m')
+          .then(function (r) { return r.json(); }).then(function (d) { var c = d && d.current; if (!c) return;
+            document.getElementById('lv-wx').textContent = Math.round(c.temperature_2m) + '°C';
+            document.getElementById('lv-wind').textContent = Math.round(c.wind_speed_10m) + ' km/h'; }).catch(function () {});
+      } catch (e) {} }
+      weather(); setInterval(weather, 300000);
+      if (window.DemoUI && DemoUI.apply) DemoUI.apply();
+    }
+    if (window.NT && window.NT.ready) init(); else window.addEventListener('nt-ready', init);
+  })();
+  </script>
+</body>
+</html>

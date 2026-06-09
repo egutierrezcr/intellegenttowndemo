@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Nosara · 3D Terrain Viewer" data-es="Nosara · Visor de relieve 3D">Nosara · 3D Terrain Viewer</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+  :root{ --pan:rgba(13,28,44,.78); --pln:rgba(150,185,220,.22); --txt:#dbe7f3; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;
+    background:linear-gradient(180deg,#1e3c61 0%,#2c557d 55%,#3a6589 100%);}
+  body.dark{background:linear-gradient(180deg,#060d16 0%,#0c1a29 55%,#102639 100%);}
+  #lienzo{display:block;width:100%;height:100%;cursor:grab} #lienzo:active{cursor:grabbing}
+  .panel{position:fixed;background:var(--pan);backdrop-filter:blur(7px);border:1px solid var(--pln);
+    border-radius:11px;padding:11px 13px;color:var(--txt);font-size:11.5px;line-height:1.6}
+  /* capas */
+  #layers{top:58px;left:14px;width:172px}
+  #layers h4{margin:0 0 7px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8fb0cd;font-weight:700}
+  #layers label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:2px 0;user-select:none}
+  #layers input{accent-color:#5fb0e6;width:13px;height:13px;cursor:pointer}
+  #layers .sw{width:14px;height:3px;border-radius:2px;flex:0 0 auto}
+  /* leyenda elevación */
+  #legend{top:104px;right:14px;width:140px}
+  #legend h4{margin:0 0 8px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8fb0cd;font-weight:700}
+  #legend .ramp{display:flex;gap:9px}
+  #legend .bar{width:13px;height:118px;border-radius:3px;border:1px solid rgba(255,255,255,.18);
+    background:linear-gradient(180deg,#8a6f63 0%,#9c7b50 22%,#b7a861 48%,#7f9a52 74%,#3f6b46 100%)}
+  #legend .ticks{display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:#bcd0e2}
+  #legend .lines{margin-top:9px;border-top:1px solid rgba(255,255,255,.12);padding-top:8px;font-size:10.5px;line-height:1.8}
+  #legend .lines i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+  /* hud / compass */
+  .hud{position:fixed;left:18px;bottom:16px;color:var(--txt);font-size:11.5px;line-height:1.7;pointer-events:none}
+  .hud b{color:#7fd0ff}
+  #compass{position:fixed;right:22px;bottom:60px;width:54px;height:54px;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+  .vinc{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;color:#cfdcea;font-size:10px;text-align:center;line-height:1.6;pointer-events:none;max-width:92vw;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+  .vinc a{color:#bcd0e2}
+  #theme{position:fixed;right:16px;top:58px;z-index:55;cursor:pointer;width:38px;height:38px;border-radius:10px;
+    border:1px solid var(--pln);background:var(--pan);color:#cfe0ef;font-size:17px;line-height:1;display:none}
+  .lbl{position:fixed;color:#fff;font-size:11px;font-weight:600;pointer-events:none;
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9);transform:translate(-50%,-130%)}
+  .lbl::after{content:"";display:block;width:5px;height:5px;margin:1px auto 0;background:#7fd0ff;border:1px solid #0b1622;border-radius:50%}
+</style></head>
+<body>
+<canvas id="lienzo"></canvas>
+<button id="theme" title="Light / Dark">🌙</button>
+
+<div class="panel" id="layers">
+  <h4 data-en="Layers" data-es="Capas">Layers</h4>
+  <label><input type="checkbox" id="L-relief" checked><span class="sw" style="background:#9c7b50"></span><span data-en="Relief (SRTM)" data-es="Relieve (SRTM)">Relief (SRTM)</span></label>
+  <label><input type="checkbox" id="L-contour" checked><span class="sw" style="background:#caa46e"></span><span data-en="Contours (100 m)" data-es="Curvas (100 m)">Contours (100 m)</span></label>
+  <label><input type="checkbox" id="L-bound" checked><span class="sw" style="background:#ffd166"></span><span data-en="IGN boundary" data-es="Límite IGN">IGN boundary</span></label>
+  <label><input type="checkbox" id="L-road" checked><span class="sw" style="background:#ef9a4a"></span><span data-en="Roads (OSM)" data-es="Vías (OSM)">Roads (OSM)</span></label>
+  <label><input type="checkbox" id="L-river" checked><span class="sw" style="background:#4fc3e0"></span><span data-en="Rivers (OSM)" data-es="Ríos (OSM)">Rivers (OSM)</span></label>
+  <label><input type="checkbox" id="L-bldg" checked><span class="sw" style="background:#e8ebef"></span><span data-en="Buildings (OSM)" data-es="Edificios (OSM)">Buildings (OSM)</span></label>
+  <label><input type="checkbox" id="L-grid"><span class="sw" style="background:#9db8d6"></span><span data-en="2 km grid" data-es="Malla 2 km">2 km grid</span></label>
+  <label><input type="checkbox" id="L-label" checked><span class="sw" style="background:#7fd0ff"></span><span data-en="Labels" data-es="Etiquetas">Labels</span></label>
+</div>
+
+<div class="panel" id="legend">
+  <h4 data-en="Elevation" data-es="Elevación">Elevation</h4>
+  <div class="ramp">
+    <div class="bar"></div>
+    <div class="ticks"><span>≥700 m</span><span>500</span><span>300</span><span>100</span><span>0</span></div>
+  </div>
+  <div class="lines">
+    <div><i style="background:#ffd166"></i><span data-en="boundary" data-es="límite">boundary</span></div>
+    <div><i style="background:#ef9a4a"></i><span data-en="roads" data-es="vías">roads</span></div>
+    <div><i style="background:#4fc3e0"></i><span data-en="rivers" data-es="ríos">rivers</span></div>
+  </div>
+</div>
+
+<div class="hud">
+  <div><b data-en="drag" data-es="arrastrar">drag</b> <span data-en="rotate" data-es="rotar">rotate</span> · <b data-en="scroll" data-es="rueda">scroll</b> <span data-en="zoom" data-es="zoom">zoom</span></div>
+  <div><span data-en="OSM buildings" data-es="edificios OSM">OSM buildings</span>: <b id="cE">0</b> · <span data-en="communities" data-es="localidades">communities</span>: <b id="cL">0</b></div>
+  <div style="color:#8fb0cd"><span data-en="vertical exaggeration" data-es="exageración vertical">vertical exaggeration</span> ×2.4 · 16.8 × 20.9 km</div>
+</div>
+
+<svg id="compass" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="46" fill="rgba(13,28,44,.7)" stroke="rgba(150,185,220,.35)" stroke-width="2"/>
+  <g id="cneedle">
+    <polygon points="50,12 42,52 58,52" fill="#e3554a"/>
+    <polygon points="50,88 42,48 58,48" fill="#cdd9e6"/>
+  </g>
+  <text x="50" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" id="cN-txt">N</text>
+</svg>
+
+<div class="vinc">
+  <span data-en="SRTM · IGN 1:5,000 · OpenStreetMap (ODbL) — relief &amp; contours derived from SRTM."
+        data-es="SRTM · IGN 1:5.000 · OpenStreetMap (ODbL) — relieve y curvas derivados del SRTM.">SRTM · IGN 1:5,000 · OpenStreetMap (ODbL)</span><br>
+  Emmanuel G. · <a href="mailto:adcdesarrollocomunitario@gmail.com">adcdesarrollocomunitario@gmail.com</a>
+</div>
+<div id="labels"></div>
+
+<script src="../vendor/three.min.js"></script>
+<script>
+const S=0.009, EXAG=2.4;
+const lienzo=document.getElementById('lienzo');
+const escena=new THREE.Scene();
+const camara=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,0.1,5000);
+const render=new THREE.WebGLRenderer({canvas:lienzo,antialias:true,alpha:true});
+render.setSize(innerWidth,innerHeight); render.setPixelRatio(Math.min(devicePixelRatio,2));
+render.setClearColor(0x000000,0); render.outputEncoding=THREE.sRGBEncoding;
+render.shadowMap.enabled=true; render.shadowMap.type=THREE.PCFSoftShadowMap;
+
+const orbita={radio:236,azimut:0.62,polar:1.14,obj:new THREE.Vector3(0,6,0)}; let arr=false,uX=0,uY=0,auto=true;
+function ubicar(){const r=orbita.radio,a=orbita.azimut,p=orbita.polar;camara.position.set(orbita.obj.x+r*Math.sin(p)*Math.cos(a),orbita.obj.y+r*Math.cos(p),orbita.obj.z+r*Math.sin(p)*Math.sin(a));camara.lookAt(orbita.obj);}
+lienzo.addEventListener('pointerdown',e=>{arr=true;auto=false;uX=e.clientX;uY=e.clientY});
+addEventListener('pointerup',()=>arr=false);
+addEventListener('pointermove',e=>{if(!arr)return;orbita.azimut+=(e.clientX-uX)*0.005;orbita.polar=Math.max(0.16,Math.min(1.45,orbita.polar-(e.clientY-uY)*0.005));uX=e.clientX;uY=e.clientY});
+lienzo.addEventListener('wheel',e=>{e.preventDefault();orbita.radio=Math.max(70,Math.min(560,orbita.radio+e.deltaY*0.14))},{passive:false});
+
+// luces
+const hemi=new THREE.HemisphereLight(0xcfe6ff,0x40503c,0.7); escena.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1d8,1.15); sun.position.set(-110,170,80); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); escena.add(sun);
+const fill=new THREE.DirectionalLight(0x9fc4ff,0.35); fill.position.set(120,90,-70); escena.add(fill);
+
+// paleta hipsométrica (stops m -> rgb)
+const STOPS=[[0,[0.247,0.42,0.275]],[100,[0.49,0.6,0.32]],[250,[0.72,0.66,0.38]],[450,[0.61,0.48,0.31]],[700,[0.54,0.435,0.388]]];
+function elevColor(h){ if(h<3) return [0.62,0.66,0.46]; // franja costera baja (arenosa), no azul
+  let a=STOPS[0],b=STOPS[STOPS.length-1];
+  for(let i=0;i<STOPS.length-1;i++){ if(h>=STOPS[i][0]&&h<=STOPS[i+1][0]){a=STOPS[i];b=STOPS[i+1];break;} }
+  const k=Math.max(0,Math.min(1,(h-a[0])/(b[0]-a[0]||1)));
+  return [a[1][0]+(b[1][0]-a[1][0])*k, a[1][1]+(b[1][1]-a[1][1])*k, a[1][2]+(b[1][2]-a[1][2])*k];
+}
+function lineGeom(arrPts){const g=new THREE.BufferGeometry();const v=[];for(const p of arrPts)v.push(p[0]*S,p[1]*S*EXAG+0.6,p[2]*S);g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));return g;}
+
+const G={}; // grupos de capas
+let labels=[],lblEls=[],showLabels=true;
+let terrMat,seaMat,bldMat,contMat,gridMat,boundMat,viaMat,rioMat;
+
+const TH={
+  day:{ fog:0x3a6589, fogN:300, fogF:900, terrTint:0xffffff, sea:0x1c486a, bldg:0xe8ebef,
+        cont:0x5c4327, contOp:0.42, grid:0xbcd6f0, gridOp:0.12, road:0xef9a4a, river:0x4fc3e0, bound:0xffd166,
+        hemi:0.7, sun:1.15, fill:0.35, seaRough:0.3 },
+  dark:{ fog:0x102639, fogN:280, fogF:840, terrTint:0x8f9aa3, sea:0x0c2334, bldg:0xa9b8c8,
+        cont:0x5f86ad, contOp:0.5, grid:0x7fa6cc, gridOp:0.16, road:0xffa24f, river:0x46c9e8, bound:0xffd166,
+        hemi:0.45, sun:0.8, fill:0.5, seaRough:0.18 },
+};
+let theme=localStorage.getItem('visorTheme')||'day';
+
+fetch('../data/scene.json').then(r=>r.json()).then(sc=>{ build(sc); applyTheme(theme); wireUI(); animar(); });
+
+function build(sc){
+  const T=sc.terrain;
+  // ---- terreno hipsométrico ----
+  const g=new THREE.PlaneGeometry(T.worldW*S,T.worldD*S,T.cols-1,T.rows-1),pos=g.attributes.position,cols=[];
+  for(let r=0;r<T.rows;r++)for(let c=0;c<T.cols;c++){const h=T.heights[r][c];pos.setZ(r*T.cols+c,h*S*EXAG);const e=elevColor(h);cols.push(e[0],e[1],e[2]);}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3)); g.rotateX(-Math.PI/2); g.computeVertexNormals();
+  terrMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.96,metalness:0.0,flatShading:false});
+  const terr=new THREE.Mesh(g,terrMat); terr.receiveShadow=true; escena.add(terr); G.relief=terr;
+  // ---- mar ----
+  seaMat=new THREE.MeshStandardMaterial({color:0x1c486a,roughness:0.3,metalness:0.35});
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(T.worldW*S*2.4,T.worldD*S*2.4),seaMat); sea.rotation.x=-Math.PI/2; sea.position.y=0.03; escena.add(sea);
+  // ---- curvas de nivel (marching squares sobre SRTM) ----
+  const H=T.heights,R=T.rows,C=T.cols, wx=c=>(c/(C-1)-0.5)*T.worldW*S, wz=r=>(r/(R-1)-0.5)*T.worldD*S;
+  const cv=[]; const levels=[100,200,300,400,500,600,700];
+  for(const L of levels){ for(let r=0;r<R-1;r++)for(let c=0;c<C-1;c++){
+    const cor=[[c,r,H[r][c]],[c+1,r,H[r][c+1]],[c+1,r+1,H[r+1][c+1]],[c,r+1,H[r+1][c]]], ed=[];
+    for(let e=0;e<4;e++){const a=cor[e],b=cor[(e+1)%4];if((a[2]-L)*(b[2]-L)<0){const t=(L-a[2])/(b[2]-a[2]);ed.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
+    for(let i=0;i+1<ed.length;i+=2){cv.push(wx(ed[i][0]),L*S*EXAG+0.5,wz(ed[i][1]));cv.push(wx(ed[i+1][0]),L*S*EXAG+0.5,wz(ed[i+1][1]));}
+  }}
+  const cg=new THREE.BufferGeometry(); cg.setAttribute('position',new THREE.Float32BufferAttribute(cv,3));
+  contMat=new THREE.LineBasicMaterial({color:0x5c4327,transparent:true,opacity:0.42});
+  G.contour=new THREE.LineSegments(cg,contMat); escena.add(G.contour);
+  // ---- malla 2 km ----
+  const gv=[],step=2000; for(let x=-T.worldW/2;x<=T.worldW/2;x+=step){gv.push(x*S,0.4,-T.worldD/2*S, x*S,0.4,T.worldD/2*S);} for(let z=-T.worldD/2;z<=T.worldD/2;z+=step){gv.push(-T.worldW/2*S,0.4,z*S, T.worldW/2*S,0.4,z*S);}
+  const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(gv,3));
+  gridMat=new THREE.LineBasicMaterial({color:0xbcd6f0,transparent:true,opacity:0.12});
+  G.grid=new THREE.LineSegments(gg,gridMat); G.grid.visible=false; escena.add(G.grid);
+  // ---- edificios OSM (instanced, con sombra) ----
+  const N=sc.buildings.length, geo=new THREE.BoxGeometry(1,1,1);
+  bldMat=new THREE.MeshStandardMaterial({color:0xe8ebef,roughness:0.72,metalness:0.04,flatShading:true});
+  const inst=new THREE.InstancedMesh(geo,bldMat,N),m=new THREE.Matrix4();
+  for(let i=0;i<N;i++){const b=sc.buildings[i];const w=Math.max(b[2],8)*S,d=Math.max(b[3],8)*S,h=Math.min(Math.max(b[5],3),16)*S*EXAG*3.2;m.makeScale(w,h,d);m.setPosition(b[0]*S,b[4]*S*EXAG+h/2,b[1]*S);inst.setMatrixAt(i,m);}
+  inst.instanceMatrix.needsUpdate=true; inst.castShadow=true; escena.add(inst); G.bldg=inst;
+  // ---- vías / ríos / límite ----
+  viaMat=new THREE.LineBasicMaterial({color:0xef9a4a,transparent:true,opacity:0.92});
+  rioMat=new THREE.LineBasicMaterial({color:0x4fc3e0,transparent:true,opacity:0.95});
+  boundMat=new THREE.LineBasicMaterial({color:0xffd166});
+  G.road=new THREE.Group(); for(const v of sc.vias) G.road.add(new THREE.Line(lineGeom(v),viaMat)); escena.add(G.road);
+  G.river=new THREE.Group(); for(const r of sc.rios) G.river.add(new THREE.Line(lineGeom(r),rioMat)); escena.add(G.river);
+  G.bound=new THREE.Line(lineGeom(sc.boundary),boundMat); escena.add(G.bound);
+  // ---- etiquetas ----
+  sc.localities.forEach(l=>{const el=document.createElement('div');el.className='lbl';el.textContent=l.n;document.getElementById('labels').appendChild(el);labels.push(new THREE.Vector3(l.x*S,l.y*S*EXAG+3,l.z*S));lblEls.push(el);});
+  document.getElementById('cE').textContent=N; document.getElementById('cL').textContent=sc.localities.length;
+  orbita.obj.set(0,T.maxH*S*EXAG*0.28,0);
+  // sombra del sol cubriendo escena
+  const sc2=sun.shadow.camera; sc2.left=-160;sc2.right=160;sc2.top=160;sc2.bottom=-160;sc2.near=1;sc2.far=620; sun.shadow.bias=-0.0006;
+}
+
+function applyTheme(t){
+  theme=t; localStorage.setItem('visorTheme',t); document.body.classList.toggle('dark',t==='dark');
+  document.getElementById('theme').textContent = t==='dark'?'☀':'🌙';
+  const P=TH[t];
+  escena.fog=new THREE.Fog(P.fog,P.fogN,P.fogF);
+  if(terrMat){terrMat.color.setHex(P.terrTint);} if(seaMat){seaMat.color.setHex(P.sea);seaMat.roughness=P.seaRough;}
+  if(bldMat)bldMat.color.setHex(P.bldg);
+  if(contMat){contMat.color.setHex(P.cont);contMat.opacity=P.contOp;}
+  if(gridMat){gridMat.color.setHex(P.grid);gridMat.opacity=P.gridOp;}
+  if(viaMat)viaMat.color.setHex(P.road); if(rioMat)rioMat.color.setHex(P.river); if(boundMat)boundMat.color.setHex(P.bound);
+  hemi.intensity=P.hemi; sun.intensity=P.sun; fill.intensity=P.fill;
+}
+function wireUI(){
+  document.getElementById('theme').style.display='block';
+  document.getElementById('theme').onclick=()=>applyTheme(theme==='dark'?'day':'dark');
+  const bind=(id,fn)=>{const e=document.getElementById(id);e.onchange=()=>fn(e.checked);};
+  bind('L-relief',v=>G.relief.visible=v); bind('L-contour',v=>G.contour.visible=v);
+  bind('L-bound',v=>G.bound.visible=v); bind('L-road',v=>G.road.visible=v);
+  bind('L-river',v=>G.river.visible=v); bind('L-bldg',v=>G.bldg.visible=v);
+  bind('L-grid',v=>G.grid.visible=v); bind('L-label',v=>{showLabels=v;});
+}
+const needle=document.getElementById('cneedle');
+function animar(){requestAnimationFrame(animar);if(auto)orbita.azimut+=0.0014;ubicar();
+  needle.setAttribute('transform',`rotate(${(orbita.azimut*180/Math.PI)} 50 50)`);
+  for(let i=0;i<labels.length;i++){const el=lblEls[i];if(!showLabels){el.style.display='none';continue;}const v=labels[i].clone().project(camara);if(v.z<1){el.style.display='block';el.style.left=((v.x*0.5+0.5)*innerWidth)+'px';el.style.top=((-v.y*0.5+0.5)*innerHeight)+'px';}else el.style.display='none';}
+  render.render(escena,camara);}
+addEventListener('resize',()=>{camara.aspect=innerWidth/innerHeight;camara.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
+</script>
+<script src="../assets/demo.js"></script>
+<script>DemoUI.bar({ brandEn:"Nosara District · Digital Twin", brandEs:"Distrito de Nosara · Digital Twin", subEn:"3D Terrain Viewer", subEs:"Visor de relieve 3D", foot:false });</script>
+</body></html>

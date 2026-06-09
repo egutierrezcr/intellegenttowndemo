@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Nosara · Territorial Network" data-es="Nosara · Red Territorial">Nosara · Territorial Network</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#eef2f7;font-family:Inter,"Trebuchet MS",system-ui,sans-serif}
+  #lienzo{display:block;width:100%;height:100%;cursor:grab} #lienzo:active{cursor:grabbing}
+  .hud{position:fixed;left:18px;bottom:16px;font-size:12px;line-height:1.6;pointer-events:none;color:#3a4a5a}
+  .hud b{color:#176;}
+  .vinc{position:fixed;right:18px;bottom:16px;font-size:10.5px;text-align:right;line-height:1.7;pointer-events:none;color:#6a7888}
+  .vinc a{color:#4a6b8c}
+  .lbl{position:fixed;font-size:11px;font-weight:700;letter-spacing:.2px;pointer-events:none;color:#15303f;
+    text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 2px rgba(255,255,255,.9);transform:translate(-50%,-150%)}
+  #theme{position:fixed;right:16px;top:58px;z-index:55;cursor:pointer;width:38px;height:38px;border-radius:10px;
+    border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.8);font-size:17px;line-height:1}
+  #hub{position:fixed;right:16px;top:104px;z-index:55;cursor:pointer;height:38px;padding:0 12px;border-radius:10px;
+    border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.8);font:700 12px Inter,system-ui;color:#176;line-height:36px}
+  #hub.on{background:#2f6f4f;color:#fff;border-color:#2f6f4f}
+  body.dark #hub{background:rgba(20,30,44,.8);border-color:rgba(255,255,255,.18);color:#7fe3b6}
+  body.dark #hub.on{background:#2f6f4f;color:#fff}
+  /* tema oscuro */
+  body.dark{background:#06070d}
+  body.dark .hud{color:#9fb3c8} body.dark .hud b{color:#38e1ff}
+  body.dark .vinc{color:#5f7286} body.dark .vinc a{color:#9fb3c8}
+  body.dark .lbl{color:#dceaf5;text-shadow:0 0 8px rgba(0,0,0,.95)}
+  body.dark #theme{background:rgba(20,30,44,.8);border-color:rgba(255,255,255,.18);color:#cfe0ef}
+</style></head>
+<body>
+<canvas id="lienzo"></canvas>
+<button id="theme" title="Light / Dark"></button>
+<button id="hub" title="CMD hub" data-en="◎ CMD hub" data-es="◎ Hub CMD">◎ CMD hub</button>
+<div class="hud">
+  <div><b data-en="drag" data-es="arrastrar">drag</b> <span data-en="to rotate" data-es="rotar">to rotate</span> · <b data-en="scroll" data-es="rueda">scroll</b> <span data-en="to zoom" data-es="acercar">to zoom</span></div>
+  <div><span data-en="communities" data-es="localidades">communities</span>: <b id="cN">0</b> · <span data-en="links" data-es="rutas">links</span>: <b id="cR">0</b></div>
+</div>
+<div class="vinc">
+  <span data-en="SRTM · IGN 1:5,000 · OpenStreetMap (ODbL)" data-es="SRTM · IGN 1:5.000 · OpenStreetMap (ODbL)">SRTM · IGN 1:5,000 · OpenStreetMap (ODbL)</span><br>
+  Emmanuel G. · <a href="mailto:adcdesarrollocomunitario@gmail.com">adcdesarrollocomunitario@gmail.com</a>
+</div>
+<div id="labels"></div>
+<script src="../vendor/three.min.js"></script>
+<script>
+const S=0.009, EXAG=2.4;
+const PAL={
+  light:{ bg:0xeef2f7, fogN:300, fogF:1100, terr:0xccd6cd, terrEm:0x000000, hemi:1.0, dir:0.95, amb:0.0,
+          via:0x3a78a8, rio:0x1597a5, lim:0xb07d10, bld:0x6a7886, bldOp:0.55, n1:0x1769b0, n2:0xc0392b,
+          add:false, glow:false, bldSize:0.8 },
+  dark:{ bg:0x06070d, fogN:160, fogF:1, terr:0x0a1320, terrEm:0x05101c, hemi:0.9, dir:0.6, amb:0.0,
+          via:0x2b6f9e, rio:0x2aa6a0, lim:0xffd166, bld:0x4a6a8c, bldOp:0.6, n1:0x38e1ff, n2:0x6c7bff,
+          add:true, glow:true, bldSize:0.9 },
+};
+const lienzo=document.getElementById('lienzo');
+const escena=new THREE.Scene();
+const camara=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,0.1,5000);
+const render=new THREE.WebGLRenderer({canvas:lienzo,antialias:true}); render.setSize(innerWidth,innerHeight); render.setPixelRatio(Math.min(devicePixelRatio,2)); render.outputEncoding=THREE.sRGBEncoding;
+const orbita={radio:230,azimut:0.7,polar:0.92,obj:new THREE.Vector3(0,8,0)}; let arr=false,uX=0,uY=0,auto=true;
+function ubicar(){const r=orbita.radio,a=orbita.azimut,p=orbita.polar;camara.position.set(orbita.obj.x+r*Math.sin(p)*Math.cos(a),orbita.obj.y+r*Math.cos(p),orbita.obj.z+r*Math.sin(p)*Math.sin(a));camara.lookAt(orbita.obj);}
+lienzo.addEventListener('pointerdown',e=>{arr=true;auto=false;uX=e.clientX;uY=e.clientY});
+addEventListener('pointerup',()=>arr=false);
+addEventListener('pointermove',e=>{if(!arr)return;orbita.azimut+=(e.clientX-uX)*0.005;orbita.polar=Math.max(0.2,Math.min(1.4,orbita.polar-(e.clientY-uY)*0.005));uX=e.clientX;uY=e.clientY});
+lienzo.addEventListener('wheel',e=>{e.preventDefault();orbita.radio=Math.max(70,Math.min(420,orbita.radio+e.deltaY*0.12))},{passive:false});
+const hemi=new THREE.HemisphereLight(0xffffff,0x6a6a55,1); escena.add(hemi);
+const dir=new THREE.DirectionalLight(0xffffff,0.8); dir.position.set(-70,140,60); escena.add(dir);
+function glowTex(hex){const s=128,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');const col='#'+hex.toString(16).padStart(6,'0');const gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);gr.addColorStop(0,col);gr.addColorStop(.25,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,s,s);return new THREE.CanvasTexture(c);}
+
+let SC=null, theme=localStorage.getItem('redTheme')||'light';
+let root=null, locs=[], rutas=[], pulsos=[], labels=[], lblEls=[];
+fetch('../data/scene.json').then(r=>r.json()).then(sc=>{ SC=sc; setTheme(theme); animar(); });
+
+function clearRoot(){ if(!root)return; root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}}); escena.remove(root); }
+function setTheme(t){
+  theme=t; localStorage.setItem('redTheme',t); document.body.classList.toggle('dark',t==='dark');
+  document.getElementById('theme').textContent = t==='dark' ? '☀' : '🌙';
+  clearRoot(); document.getElementById('labels').innerHTML=''; locs=[];rutas=[];pulsos=[];labels=[];lblEls=[];
+  build(PAL[t]);
+}
+document.getElementById('theme').onclick=()=>setTheme(theme==='dark'?'light':'dark');
+
+function build(P){
+  root=new THREE.Group(); escena.add(root);
+  escena.background=new THREE.Color(P.bg); escena.fog=P.add?new THREE.FogExp2(P.bg,0.0055):new THREE.Fog(P.bg,P.fogN,P.fogF);
+  hemi.intensity=P.hemi; dir.intensity=P.dir;
+  const blend=P.add?THREE.AdditiveBlending:THREE.NormalBlending;
+  function polyline(arrPts,col,op){const g=new THREE.BufferGeometry();const v=[];for(const p of arrPts)v.push(p[0]*S,p[1]*S*EXAG+0.4,p[2]*S);g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));root.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,blending:blend,depthWrite:false})));}
+  // terreno
+  const T=SC.terrain, g=new THREE.PlaneGeometry(T.worldW*S,T.worldD*S,T.cols-1,T.rows-1), pos=g.attributes.position;
+  for(let r=0;r<T.rows;r++)for(let c=0;c<T.cols;c++)pos.setZ(r*T.cols+c, T.heights[r][c]*S*EXAG);
+  g.rotateX(-Math.PI/2); g.computeVertexNormals();
+  root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:P.terr,roughness:1,metalness:0,emissive:P.terrEm,emissiveIntensity:0.5,flatShading:true})));
+  // edificios = puntos
+  const bp=[]; for(const b of SC.buildings) bp.push(b[0]*S,(b[4]+b[5])*S*EXAG+0.4,b[1]*S);
+  const bg=new THREE.BufferGeometry(); bg.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));
+  root.add(new THREE.Points(bg,new THREE.PointsMaterial({color:P.bld,size:P.bldSize,sizeAttenuation:true,transparent:true,opacity:P.bldOp,blending:blend,depthWrite:false})));
+  for(const v of SC.vias) polyline(v,P.via,P.add?0.45:0.7);
+  for(const r of SC.rios) polyline(r,P.rio,P.add?0.7:0.9);
+  polyline(SC.boundary,P.lim,P.add?0.85:1);
+  // nodos
+  const gA=P.glow?glowTex(P.n1):null, gB=P.glow?glowTex(P.n2):null;
+  SC.localities.forEach((l,i)=>{
+    const p=new THREE.Vector3(l.x*S,l.y*S*EXAG,l.z*S); locs.push(p);
+    const col=i%3===0?P.n2:P.n1;
+    if(P.glow){ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:i%3===0?gB:gA,color:col,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false})); m.scale.set(6,6,1); m.position.copy(p).add(new THREE.Vector3(0,2,0)); root.add(m); }
+    else { const dot=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),new THREE.MeshBasicMaterial({color:col})); dot.position.copy(p).add(new THREE.Vector3(0,2,0)); root.add(dot);
+           const halo=new THREE.Mesh(new THREE.SphereGeometry(1.7,16,12),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.22})); halo.position.copy(dot.position); root.add(halo); }
+    const an=new THREE.Mesh(new THREE.TorusGeometry(2,0.07,8,36),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:P.add?0.8:0.9,blending:blend,depthWrite:false}));
+    an.position.copy(p).add(new THREE.Vector3(0,2.5,0)); an.rotation.x=Math.PI/2; root.add(an); l._an=an;
+    const el=document.createElement('div'); el.className='lbl'; el.textContent=l.n; document.getElementById('labels').appendChild(el);
+    labels.push(p.clone().add(new THREE.Vector3(0,4,0))); lblEls.push(el);
+  });
+  const seen=new Set();
+  locs.forEach((a,i)=>{const d=locs.map((b,j)=>({j,d:a.distanceTo(b)})).filter(o=>o.j!==i).sort((p,q)=>p.d-q.d);
+    for(let k=0;k<2;k++){const j=d[k].j;const key=i<j?i+'-'+j:j+'-'+i;if(seen.has(key))continue;seen.add(key);
+      const b=locs[j];const med=a.clone().add(b).multiplyScalar(0.5);med.y=Math.max(a.y,b.y)+a.distanceTo(b)*0.18+6;
+      const cur=new THREE.CatmullRomCurve3([a,med,b]);const col=(i+k)%3===0?P.n2:P.n1;
+      root.add(new THREE.Mesh(new THREE.TubeGeometry(cur,40,P.add?0.18:0.28,6,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:P.add?0.4:0.55,blending:blend,depthWrite:false})));
+      rutas.push({cur,col});
+    }});
+  rutas.forEach(rt=>{for(let k=0;k<2;k++){
+    let s; if(P.glow){s=new THREE.Sprite(new THREE.SpriteMaterial({map:gA,color:0xffffff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));s.scale.set(3.2,3.2,1);}
+    else{s=new THREE.Mesh(new THREE.SphereGeometry(0.7,12,10),new THREE.MeshBasicMaterial({color:rt.col}));}
+    root.add(s);pulsos.push({s,cur:rt.cur,t:Math.random(),v:0.05+Math.random()*0.07});}});
+  document.getElementById('cN').textContent=locs.length; document.getElementById('cR').textContent=rutas.length;
+  orbita.obj.set(0,T.maxH*S*EXAG*0.3,0);
+}
+
+// ---- "CMD como hub": el Concejo en el centro y todas las localidades convergen ----
+let hubGroup=null, hubPulses=[], hubOn=false, hubLblEl=null, hubLblPos=null;
+function buildHubRed(){
+  const c=new THREE.Vector3(); locs.forEach(p=>c.add(p)); c.multiplyScalar(1/Math.max(1,locs.length));
+  let maxY=0; locs.forEach(p=>maxY=Math.max(maxY,p.y)); c.y=maxY+7;
+  hubGroup=new THREE.Group(); escena.add(hubGroup);
+  const node=new THREE.Mesh(new THREE.SphereGeometry(2.2,18,14),new THREE.MeshBasicMaterial({color:0x2fe08c})); node.position.copy(c); hubGroup.add(node);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,0.18,10,40),new THREE.MeshBasicMaterial({color:0xeafff3,transparent:true,opacity:0.9})); ring.position.copy(c); ring.rotation.x=Math.PI/2; hubGroup.add(ring); hubGroup._ring=ring;
+  locs.forEach(a=>{ const mid=a.clone().add(c).multiplyScalar(0.5); mid.y=Math.max(a.y,c.y)+a.distanceTo(c)*0.14+5;
+    const cur=new THREE.CatmullRomCurve3([a,mid,c]);
+    hubGroup.add(new THREE.Mesh(new THREE.TubeGeometry(cur,40,0.42,6,false),new THREE.MeshBasicMaterial({color:0x2fe08c,transparent:true,opacity:0.85})));
+    const s=new THREE.Mesh(new THREE.SphereGeometry(0.95,12,10),new THREE.MeshBasicMaterial({color:0xeafff3}));
+    hubGroup.add(s); hubPulses.push({s,cur,t:Math.random(),v:0.18+Math.random()*0.12});
+  });
+  hubLblEl=document.createElement('div'); hubLblEl.className='lbl'; hubLblEl.textContent='🏛️ CMD';
+  hubLblEl.style.color='#0e7a4e'; hubLblEl.style.fontSize='13px'; document.getElementById('labels').appendChild(hubLblEl);
+  hubLblPos=c.clone().add(new THREE.Vector3(0,4,0));
+}
+document.getElementById('hub').onclick=(e)=>{ hubOn=!hubOn; e.currentTarget.classList.toggle('on',hubOn);
+  if(hubOn && !hubGroup) buildHubRed();
+  if(hubGroup) hubGroup.visible=hubOn;
+  if(hubLblEl) hubLblEl.style.display=hubOn?'block':'none';
+};
+
+const reloj=new THREE.Clock();
+function animar(){requestAnimationFrame(animar);const dt=reloj.getDelta(),t=reloj.elapsedTime;
+  if(auto)orbita.azimut+=dt*0.06; ubicar();
+  pulsos.forEach(p=>{p.t+=p.v*dt;if(p.t>1)p.t-=1;p.s.position.copy(p.cur.getPointAt(p.t));if(p.s.material.opacity!=null&&theme==='dark')p.s.material.opacity=0.7+Math.sin(t*6+p.t*10)*0.3;});
+  SC&&SC.localities.forEach((l,i)=>{if(l._an)l._an.rotation.z=t*0.6+i;});
+  for(let i=0;i<labels.length;i++){const v=labels[i].clone().project(camara);if(v.z<1){lblEls[i].style.display='block';lblEls[i].style.left=((v.x*0.5+0.5)*innerWidth)+'px';lblEls[i].style.top=((-v.y*0.5+0.5)*innerHeight)+'px';}else lblEls[i].style.display='none';}
+  if(hubOn && hubGroup){
+    hubPulses.forEach(p=>{p.t+=p.v*dt;if(p.t>1)p.t-=1;p.s.position.copy(p.cur.getPointAt(p.t));});
+    if(hubGroup._ring) hubGroup._ring.rotation.z=t*0.8;
+    if(hubLblEl){const v=hubLblPos.clone().project(camara);if(v.z<1){hubLblEl.style.display='block';hubLblEl.style.left=((v.x*0.5+0.5)*innerWidth)+'px';hubLblEl.style.top=((-v.y*0.5+0.5)*innerHeight)+'px';}else hubLblEl.style.display='none';}
+  }
+  render.render(escena,camara);
+}
+addEventListener('resize',()=>{camara.aspect=innerWidth/innerHeight;camara.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
+</script>
+<script src="../assets/demo.js"></script>
+<script>DemoUI.bar({ brandEn:"Nosara District · Digital Twin", brandEs:"Distrito de Nosara · Digital Twin", subEn:"Territorial Network", subEs:"Red Territorial", foot:false });</script>
+</body></html>
